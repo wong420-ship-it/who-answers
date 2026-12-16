@@ -91,7 +91,7 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .role{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px;border-radius:10px;background:var(--card);border:3px solid var(--line)}
 .role svg{width:48px;grid-row:span 2}
 .role span{font-size:15px;opacity:.85}
-.how h3,.codex h2,.map h2,.end h2{font-size:15px}
+.how h3,.codex h2,.map h2,.end h2,.card-view h2{font-size:15px}
 
 /* interactive overworld map */
 .maphead p{max-width:44em}
@@ -120,6 +120,7 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .qt{display:grid;gap:2px}
 .qt b{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;font-size:13px;line-height:1.5}
 .qt small{font-size:15px;opacity:.75}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
 .quest{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);border:3px solid var(--line)}
 .quest.done{border-color:var(--gold)}
 .quest .qi svg{width:60px}
@@ -230,6 +231,28 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .split-bar.actual .lfill{transition:width .5s}
 .split-range{width:100%;height:34px;accent-color:var(--gold);cursor:pointer;margin:2px 0}
 .split-res{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--win2);color:#fff;border:2px solid var(--gold);font:12px/1.4 "Press Start 2P",ui-monospace,monospace;justify-self:start}
+
+/* New Cases Endless Survival & Hypothetical pill */
+.hypo-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:#ffd23f;color:#1b1b2f;font:10px/1.4 "Press Start 2P",ui-monospace,monospace;margin-bottom:6px}
+.hypo-pill.loop{background:#5ff2c8}
+.hearts{display:inline-flex;gap:4px;font-size:20px;line-height:1}
+.heart{color:var(--red)}.heart.lost{opacity:.28}
+
+/* Shareable Advocate Card */
+.adv-card{display:grid;gap:14px;max-width:680px;border-color:var(--gold);box-shadow:0 0 0 3px var(--win2),0 10px 0 #0004}
+.adv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid #ffffff33;padding-bottom:10px}
+.adv-head svg{width:46px;flex:none}
+.adv-head h2{margin:0;font-size:clamp(14px,2.4vw,20px);color:var(--gold)}
+.adv-head small{display:block;font:10px/1.4 "Press Start 2P",ui-monospace,monospace;color:var(--mint);margin-top:4px}
+.adv-rank{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.adv-rank b{font:13px/1.4 "Press Start 2P",ui-monospace,monospace}
+.adv-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.adv-case{padding:8px 10px;border-radius:8px;background:#0a0f2c88;border:2px solid #ffffff2b;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px}
+.adv-case .qstars{font-size:15px}
+.adv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.adv-stat{padding:10px;border-radius:8px;background:#0a0f2caa;border:2px solid #ffffff33;text-align:center}
+.adv-stat small{display:block;font-size:13px;opacity:.8}
+.adv-stat b{font:15px/1.4 "Press Start 2P",ui-monospace,monospace;color:var(--gold)}
 
 .scroll{background:#f3e6c4;color:#2a2018;border:3px solid #7a5c3a;border-radius:12px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 0 #0003}
 .scroll h2{margin:0 0 6px;font-size:clamp(15px,2.4vw,20px);color:#7a2e1f}
@@ -748,6 +771,56 @@ function worldSvg(){
     ${segs}
   </svg>`;
 }
+const HYPOS=[
+{id:'hosp',title:'Hospital Triage Bot',tag:'Healthcare chatbot',spr:'phantom',loophole:false,
+ q:'A clinic puts an AI triage chatbot on its patient portal. It tells a patient to skip urgent care, and the patient gets sicker. Who answers first?',
+ opts:[{t:'The clinic (Deployer) for negligent misrepresentation',ok:true},{t:'The chatbot itself, as an independent advisor',ok:false},{t:'Nobody, because medical chatbots cannot be sued',ok:false}],
+ why:'Like Air Canada, a clinic that puts a chatbot in front of patients answers for what it says.'},
+{id:'store',title:'The Shoplifting Cam',tag:'Public enforcement',spr:'golem',loophole:false,
+ q:'A store chain uses facial recognition that falsely flags innocent shoppers. None of the shoppers sue. Can the law still step in?',
+ opts:[{t:'Yes. State attorneys general or the FTC can sue under consumer-protection laws.',ok:true},{t:'No. Only people who were harmed can bring a case.',ok:false},{t:'Yes, by putting the camera software on trial.',ok:false}],
+ why:'Public enforcers can act even when individuals do not sue, just as the FTC banned Rite Aid from facial recognition for five years in 2023.'},
+{id:'trade',title:'Rogue Trading Agent',tag:'Loophole wave',spr:'ghost',loophole:true,
+ q:'A trading agent drains client funds. In California, the firm argues: "The AI acted on its own without human orders." Which rule breaks this?',
+ opts:[{t:'California AB 316 bars companies from blaming an AI acting on its own.',ok:true},{t:'The agent must pay a fine from its own wallet.',ok:false},{t:'Calling software an "agent" shields the firm from all care duties.',ok:false}],
+ why:'AI agents are tools in law, not legal agents. Under California AB 316 (in force since Jan 2026), "the AI did it" is not a defense.'},
+{id:'rent',title:'The Tenant Screener',tag:'Vendor liability',spr:'golem',loophole:false,
+ q:'Landlords hand apartment screening to a vendor AI that rejects older renters more often than younger ones, even though nobody meant to discriminate. Can the vendor answer?',
+ opts:[{t:'Yes, as the landlords\' agent, and disparate impact does not require intent.',ok:true},{t:'No, because only landlords make housing decisions.',ok:false},{t:'No, unless emails prove the vendor wanted to exclude older renters.',ok:false}],
+ why:'Just like the theory in Mobley v. Workday, a vendor handling part of a decision can answer as an agent, and disparate impact covers results without proof of intent.'},
+{id:'truck',title:'Highway Distraction',tag:'Shared blame',spr:'wyvern',loophole:false,
+ q:'A delivery driver watches a video while driver-assist runs on a city street it was not built for, causing a crash. How can a jury assign blame?',
+ opts:[{t:'Split it: the driver answers for not watching, and the maker can share blame if its design invited misuse.',ok:true},{t:'Put 100% on the driver-assist software itself.',ok:false},{t:'Excuse both because the driver switched assist on.',ok:false}],
+ why:'As in Benavides v. Tesla (33% Tesla, 67% driver), blame can be shared between a careless user and a maker whose design invited misuse.'},
+{id:'brief',title:'The Fake Citations',tag:'User responsibility',spr:'phantom',loophole:false,
+ q:'A lawyer asks a chatbot to write a court brief and files fake cases the bot invented without checking them. Who answers to the judge?',
+ opts:[{t:'The lawyer (User), who misused the tool without checking.',ok:true},{t:'The chatbot maker owes the court fines for hallucinating.',ok:false},{t:'Nobody, because the bot wrote the text.',ok:false}],
+ why:'Users still answer for how they use AI, just like the lawyers fined in 2023 for filing fake ChatGPT cases.'},
+{id:'bot',title:'Sidewalk Delivery Bot',tag:'Loophole wave',spr:'imp',loophole:true,
+ q:'A delivery robot knocks over a pedestrian. Its maker waves customer Terms of Service: "Our terms cap all damages at $10!" Which rule breaks this?',
+ opts:[{t:'Terms bind only the people who agreed to them, not bystanders.',ok:true},{t:'Any disclaimer posted on a website binds everyone in public.',ok:false},{t:'Robots are exempt from injury claims.',ok:false}],
+ why:'Contracts and caps sort out bills between the companies or users who signed them. They cannot take away the rights of outsiders who never agreed.'},
+{id:'b2b',title:'Cloud Wipeout Dispute',tag:'B2B contracts',spr:'worm',loophole:false,
+ q:'A startup loses data using a paid AI coding tool whose contract sells it "as is" and caps damages at one month of fees. What usually decides the startup\'s recovery from the tool vendor?',
+ opts:[{t:'The contract between the two businesses usually controls.',ok:true},{t:'The startup can always skip the contract and sue the AI.',ok:false},{t:'Software terms are never enforced between companies.',ok:false}],
+ why:'Between businesses with signed agreements, courts usually enforce "as is" disclaimers and damage caps, limiting what one company can recover from another.'},
+{id:'friend',title:'Companion App Harm',tag:'Unsettled US law',spr:'unsettled',loophole:false,
+ q:'A family sues a companion-chatbot maker claiming the app\'s design is a defective product. As of December 2026, what have US courts decided?',
+ opts:[{t:'It is unsettled: a Florida judge let product claims go forward in 2025, but no appeals court has settled it.',ok:true},{t:'US appeals courts ruled all chatbots are defective products.',ok:false},{t:'Courts ruled software words can never count as a product.',ok:false}],
+ why:'In Garcia v. Character Technologies, product claims survived early dismissal, then settled in Jan 2026 before an appeals court could rule.'},
+{id:'sec230',title:'The 230 Shield Claim',tag:'Unsettled US law',spr:'unsettled',loophole:false,
+ q:'A chatbot maker claims Section 230 shields it completely for harmful replies its AI wrote itself. How does that stand as of December 2026?',
+ opts:[{t:'Unclear: Section 230 shields websites for users\' posts, not clearly for AI-generated words.',ok:true},{t:'Section 230 always protects AI-generated replies.',ok:false},{t:'Section 230 was repealed in 2025.',ok:false}],
+ why:'Section 230 protects platforms hosting other users\' speech. Whether it covers words generated by a company\'s own AI is still unsettled.'},
+{id:'eu',title:'EU Medical Software',tag:'Cross-border law',spr:'unsettled',loophole:false,
+ q:'Defective AI diagnostic software hurts a patient in the European Union. How does the EU\'s new Product Liability Directive treat AI software?',
+ opts:[{t:'It treats software, including AI systems, as a product so hurt people can claim without proving carelessness.',ok:true},{t:'It treats the AI system itself as a legal person.',ok:false},{t:'Europe has no product rules for software or AI.',ok:false}],
+ why:'Directive (EU) 2024/2853 treats software and AI as products (EU countries had until Dec 9, 2026 to adopt it, though many were late).'},
+{id:'shuttle',title:'Sue the Shuttle?',tag:'Loophole wave',spr:'ai',loophole:true,
+ q:'An autonomous shuttle scrapes a parked car. The owner files suit naming only "Shuttle AI v2.4" as the defendant. What happens?',
+ opts:[{t:'Dismissed: an AI system is not a legal person and cannot be sued or made to pay.',ok:true},{t:'The AI gets fined and must pay from its compute budget.',ok:false},{t:'The court appoints the AI as its own lawyer.',ok:false}],
+ why:'No US or Canadian law treats an AI system as a legal person. The law always looks for the people and companies behind it.'}
+];
 
 const app=document.getElementById('app'),live=document.getElementById('live'),themeBtn=document.getElementById('theme'),fxl=document.getElementById('fx');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -810,8 +883,9 @@ const TRACKS={
 function desiredTrack(){
   if(!snd.on||!snd.music||document.hidden)return'none';
   if(S.screen==='rapid'){if(R&&R.phase==='done')return'verdict';if(R&&R.phase==='q'&&R.left<10000)return'danger';return'rapid'}
+  if(S.screen==='endless'){if(E&&E.phase==='done')return'verdict';if(E&&E.hearts===1)return'danger';if(E&&E.streak>=5)return'fever';return'battle'}
   if(S.screen==='battle'){if(S.phase==='won')return'verdict';if(S.harm>=S.harmMax-1&&S.phase==='turn')return'danger';if(S.combo>=5)return'fever';return'battle'}
-  if(S.screen==='verdict'||S.screen==='end')return'verdict';
+  if(S.screen==='verdict'||S.screen==='end'||S.screen==='card')return'verdict';
   return'map';
 }
 function syncMusic(){
@@ -967,18 +1041,18 @@ function playAttack(cfg){
 }
 
 let S={screen:'title',st:0,turn:0,line:0,hp:0,harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,combo:0,lastStars:0,bonus:0,
-xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],
+xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],
 mapSel:0,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
 quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false};
-const KEEP=['xp','bestCombo','loopholes','quicks','rapidBest','gauge','stars','badges','cleared','codex'];
+const KEEP=['xp','bestCombo','loopholes','quicks','rapidBest','endlessBest','gauge','stars','badges','cleared','codex'];
 try{const d=JSON.parse(localStorage.getItem('wa-save')||'{}');KEEP.forEach(k=>{const v=d[k];if(v===undefined||v===null)return;if(Array.isArray(S[k])){if(Array.isArray(v))S[k]=k==='codex'?[...new Set([...S.codex,...v])]:v}else if(typeof v===typeof S[k])S[k]=v})}catch(e){}
 const firstOpen=STAGES.findIndex(s=>!S.cleared.includes(s.id));
 S.mapSel=firstOpen>=0?firstOpen:0;
 function save(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('wa-save',JSON.stringify(o))}catch(e){}}
 let fx=null,tw=0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function go(s){clearBattleTimers();if(s!=='rapid'){clearInterval(rt);if(R&&R.phase!=='done')R=null}S.screen=s;render();window.scrollTo(0,0);syncMusic()}
-function render(){({title:vTitle,how:vHow,map:vMap,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid}[S.screen]||vTitle)();flush();syncMusic()}
+function go(s){clearBattleTimers();if(s!=='rapid'){clearInterval(rt);if(R&&R.phase!=='done')R=null}if(s!=='endless'&&E&&E.phase!=='done')E=null;S.screen=s;render();window.scrollTo(0,0);syncMusic()}
+function render(){({title:vTitle,how:vHow,map:vMap,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,card:vCard}[S.screen]||vTitle)();flush();syncMusic()}
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const starTotal=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
 function hud(){
@@ -1099,6 +1173,165 @@ function vRapid(){
     ${R.phase==='why'?`<div class="win box"><div class="face">${sprite('owl')}</div><p>${esc(q.why)}</p></div><div class="row"><button class="btn primary" data-act="rnext">Next question</button></div>`:''}</section>`;
   live.textContent=R.phase==='why'?'Not quite. '+q.why:q.q;
 }
+
+/* New Cases: Endless survival mode on original hypotheticals */
+let E=null;
+function pickHypo(){
+  const wantLoop=(E.count%3===2);
+  let avail=HYPOS.filter(h=>!E.used.includes(h.id)&&h.loophole===wantLoop);
+  if(!avail.length)avail=HYPOS.filter(h=>h.loophole===wantLoop);
+  const h=avail[Math.floor(Math.random()*avail.length)];
+  if(!E.used.includes(h.id))E.used.push(h.id);
+  E.cur={...h,opts:shuffle(h.opts.map(o=>({...o})))};
+  if(wantLoop)later(()=>{SFX.objection();banner('LOOPHOLE WAVE!')});
+}
+function endlessStart(){
+  E={hearts:3,maxHearts:3,score:0,streak:0,best:0,count:0,phase:'q',pick:-1,lock:false,used:[],cur:null,xp:0,rec:false};
+  pickHypo();SFX.start();later(()=>banner('New Cases!'));go('endless');
+}
+function endlessAnswer(i){
+  if(!E||E.phase!=='q'||E.lock)return;
+  const h=E.cur,o=h&&h.opts[i];if(!o)return;
+  E.pick=i;
+  if(o.ok){
+    E.score++;E.streak++;E.best=Math.max(E.best,E.streak);E.count++;E.lock=true;
+    if(h.loophole){S.gauge=Math.min(100,(S.gauge||0)+20);save()}
+    later(()=>{
+      (h.loophole?SFX.shatter:E.streak>=3?SFX.crit:SFX.hit)();
+      burst('.ecard .face svg',['#ffd23f','#5ff2c8','#ffffff'],E.streak>=5?24:18);
+      floatText('+1','xp','.ecard .face',-10);
+      if(E.streak>=2)floatText(E.streak>=5?`FEVER x${E.streak}!`:`Streak x${E.streak}`,'combo','.ecard .face',24);
+      if(h.loophole)floatText('+20% Gauge','quick','.ecard .face',52);
+    });
+    render();
+    setTimeout(()=>{if(!E)return;E.lock=false;E.pick=-1;pickHypo();render()},580);
+  }else{
+    E.hearts--;E.streak=0;E.count++;E.phase='why';
+    later(()=>{SFX.miss();flash('#ff5a5f');floatText('-1 Heart','miss','.hearts',0)});
+    render();
+  }
+}
+function endlessNext(){
+  if(!E)return;
+  if(E.hearts<=0){endlessEnd();return}
+  E.phase='q';E.pick=-1;pickHypo();render();
+}
+function endlessEnd(){
+  if(!E)return;
+  E.phase='done';E.xp=E.score*30+E.best*15;
+  E.rec=E.score>(S.endlessBest||0)&&E.score>0;
+  S.endlessBest=Math.max(S.endlessBest||0,E.score);
+  gain(E.xp);save();
+  later(()=>{SFX.win();if(E&&E.rec){confetti(70);banner('New record!')}});
+  render();
+}
+function vEndless(){
+  if(!E){app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite('unsettled')}</div><div><h2>New Cases</h2><p>Apply the legal rules to 12 fresh hypothetical AI-harm scenarios. You have 3 hearts. Every 3rd case brings a Loophole Wave for bonus Verdict Gauge charge.</p><p class="small">All scenarios here are fictional practice cases (not real lawsuits). Best score: ${S.endlessBest||0}</p></div></div>
+    <div class="row"><button class="btn primary" data-act="endlessgo">Start survival</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;return}
+  if(E.phase==='done'){app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${E.rec?'New record!':'Docket closed!'}</h2>
+    <p class="rule">Cases cleared: ${E.score}</p><p>Best streak: x${E.best} · Personal best: ${S.endlessBest||0}</p><p>+${E.xp} XP</p></div>
+    <div class="row"><button class="btn primary" data-act="endlessgo">Play again</button><button class="btn ghost" data-act="card">Advocate Card</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;live.textContent=`Run finished. Cases cleared: ${E.score}.`;return}
+  const q=E.cur;if(!q){E.phase='done';return vEndless()}
+  const cls=k=>E.pick<0?'':q.opts[k].ok?' right':(k===E.pick?' wrong':'');
+  const heartsHtml=Array.from({length:E.maxHearts},(_,idx)=>`<span class="heart${idx<E.hearts?'':' lost'}" aria-hidden="true">${idx<E.hearts?'♥':'♡'}</span>`).join('');
+  app.innerHTML=`<section class="rapid">${hud()}
+    <div class="rtop">
+      <span>Cases ${E.score}</span>
+      <span>${E.streak>=2?`<span class="combo${E.streak>=5?' fever':''}">${E.streak>=5?`FEVER x${E.streak}!`:`Streak x${E.streak}`}</span>`:''}</span>
+      <span class="hearts" role="img" aria-label="${E.hearts} of ${E.maxHearts} hearts left">${heartsHtml}</span>
+    </div>
+    <div class="win box ecard"><div class="face">${sprite(q.spr)}</div><div>
+      <span class="hypo-pill${q.loophole?' loop':''}">${q.loophole?'Loophole Wave · ':''}Hypothetical case (not a real lawsuit)</span>
+      <p class="small">Case #${E.count+1} · ${esc(q.title)} · ${esc(q.tag)}</p>
+      <p class="rq">${esc(q.q)}</p>
+    </div></div>
+    <div class="cmd">${q.opts.map((o,k)=>`<button class="btn${cls(k)}" data-act="eq" data-i="${k}" data-key="${k+1}"${E.pick>=0?' aria-disabled="true"':''}><span>${esc(o.t)}</span><kbd class="keycap">${k+1}</kbd></button>`).join('')}</div>
+    ${E.phase==='why'?`<div class="win box"><div class="face">${sprite('owl')}</div><p>${esc(q.why)}</p></div><div class="row"><button class="btn primary" data-act="enext">${E.hearts>0?'Next case':'See final score'}</button></div>`:''}</section>`;
+  live.textContent=E.phase==='why'?'Not quite. '+q.why:q.q;
+}
+
+/* Shareable Advocate Card */
+function vCard(){
+  const l=levelOf(S.xp),rank=RANKS[l-1],stars=starTotal(),trophies=S.badges.length;
+  app.innerHTML=`<section class="card-view">
+    <div class="win adv-card" id="adv-card">
+      <div class="adv-head">
+        <div style="display:flex;align-items:center;gap:12px">${sprite('medal')}<div><h2>WHO ANSWERS?</h2><small>ADVOCATE LICENSE</small></div></div>
+        ${sprite('owl')}
+      </div>
+      <div class="adv-rank"><b>Lv ${l} · ${esc(rank)}</b><span class="xpbar"><i style="width:${xpPct(S.xp)}%"></i></span><span>${S.xp} XP</span></div>
+      <div class="adv-cases">${STAGES.map((s,i)=>{const n=S.stars[s.id]||0;return `<div class="adv-case"><span>${i+1}. ${esc(NODES[i].zone)}</span><span class="qstars" aria-label="${n} of 3 stars">${starsTxt(n)}</span></div>`}).join('')}</div>
+      <div class="adv-stats">
+        <div class="adv-stat"><small>Stars</small><b>${stars}/18</b></div>
+        <div class="adv-stat"><small>Trophies</small><b>${trophies}/${BADGES.length}</b></div>
+        <div class="adv-stat"><small>Best Combo</small><b>x${S.bestCombo}</b></div>
+        <div class="adv-stat"><small>Rapid / New Cases</small><b>${S.rapidBest} / ${S.endlessBest||0}</b></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" data-act="copy-card" id="copy-card-btn"><span>Copy scorecard</span></button>
+      <button class="btn" data-act="png-card" id="png-card-btn"><span>Save PNG badge</span></button>
+      <button class="btn ghost" data-act="map"><span>Back to the map</span></button>
+    </div>
+  </section>`;
+}
+function copyCard(){
+  const l=levelOf(S.xp);
+  const row=STAGES.map(s=>{const n=S.stars[s.id]||0;return n?'★'.repeat(n)+'☆'.repeat(3-n):'☆☆☆'}).join(' ');
+  const txt=`Who Answers? | Lv ${l} ${RANKS[l-1]}\nCases: ${row} (${starTotal()}/18)\nTrophies: ${S.badges.length}/${BADGES.length} | Best combo: x${S.bestCombo}\nRapid Docket: ${S.rapidBest} | New Cases: ${S.endlessBest||0}\nhttps://who-answers-production.up.railway.app/`;
+  const done=()=>{
+    SFX.badge();
+    const b=document.getElementById('copy-card-btn');
+    if(b){b.querySelector('span').textContent='Copied!';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Copy scorecard'},2200)}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done()});
+  }else{fallbackCopy(txt);done()}
+}
+function fallbackCopy(txt){
+  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e){}
+}
+function downloadCardPng(){
+  const c=document.createElement('canvas');c.width=720;c.height=420;
+  const g=c.getContext('2d');if(!g)return;
+  const gr=g.createLinearGradient(0,0,0,420);gr.addColorStop(0,'#2a3d99');gr.addColorStop(1,'#101a4c');
+  g.fillStyle=gr;g.fillRect(0,0,720,420);
+  g.strokeStyle='#f4f4ff';g.lineWidth=6;g.strokeRect(12,12,696,396);
+  g.strokeStyle='#ffd23f';g.lineWidth=3;g.strokeRect(20,20,680,380);
+  g.fillStyle='#ffd23f';g.font='bold 26px monospace';g.fillText('WHO ANSWERS?',40,66);
+  g.fillStyle='#5ff2c8';g.font='bold 14px monospace';g.fillText('ADVOCATE LICENSE',40,90);
+  const l=levelOf(S.xp);
+  g.fillStyle='#ffffff';g.font='bold 20px monospace';g.fillText(`Lv ${l} · ${RANKS[l-1]} (${S.xp} XP)`,40,132);
+  g.fillStyle='#0a0f2c';g.fillRect(40,146,640,16);
+  const barW=Math.round(640*xpPct(S.xp)/100);
+  const bgr=g.createLinearGradient(40,0,680,0);bgr.addColorStop(0,'#5ff2c8');bgr.addColorStop(1,'#ffd23f');
+  g.fillStyle=bgr;g.fillRect(40,146,barW,16);
+  g.strokeStyle='#a9cbe8';g.lineWidth=2;g.strokeRect(40,146,640,16);
+  STAGES.forEach((s,i)=>{
+    const col=i%3,row=Math.floor(i/3),x=40+col*216,y=182+row*48;
+    g.fillStyle='rgba(10,15,44,0.65)';g.fillRect(x,y,204,38);
+    g.strokeStyle='rgba(255,255,255,0.25)';g.strokeRect(x,y,204,38);
+    g.fillStyle='#ffffff';g.font='bold 14px monospace';g.fillText(`${i+1}. ${NODES[i].zone}`,x+10,y+24);
+    const n=S.stars[s.id]||0;
+    g.fillStyle='#ffd23f';g.font='16px monospace';g.fillText('★'.repeat(n)+'☆'.repeat(3-n),x+138,y+24);
+  });
+  const stats=[['STARS',`${starTotal()}/18`],['TROPHIES',`${S.badges.length}/${BADGES.length}`],['BEST COMBO',`x${S.bestCombo}`],['RAPID / NEW',`${S.rapidBest} / ${S.endlessBest||0}`]];
+  stats.forEach((st,i)=>{
+    const x=40+i*162,y=292;
+    g.fillStyle='rgba(10,15,44,0.8)';g.fillRect(x,y,152,68);
+    g.strokeStyle='rgba(255,255,255,0.3)';g.strokeRect(x,y,152,68);
+    g.fillStyle='#b8c4ff';g.font='12px monospace';g.fillText(st[0],x+12,y+24);
+    g.fillStyle='#ffd23f';g.font='bold 20px monospace';g.fillText(st[1],x+12,y+52);
+  });
+  g.fillStyle='#d6dcf5';g.font='13px monospace';g.fillText('who-answers-production.up.railway.app',40,388);
+  const url=c.toDataURL('image/png');
+  const a=document.createElement('a');a.download='who-answers-card.png';a.href=url;
+  document.body.appendChild(a);a.click();a.remove();
+  SFX.star();
+  const b=document.getElementById('png-card-btn');
+  if(b){b.querySelector('span').textContent='Saved!';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Save PNG badge'},2200)}
+}
+
 function vTitle(){
   app.innerHTML=`<section class="title"><div class="poster">${SCENE}<div class="cast bob">${['builder','deployer','vendor','user','ai'].map(n=>sprite(n)).join('')}</div></div>
   <div class="intro"><h1>Who Answers?</h1><p>A pocket RPG about one question: when an AI system causes harm, who is legally responsible?</p><p>Battle six Harm Beasts drawn from real cases. Choose who answers and which legal claim reaches them, break the loopholes companies raise, and climb from Intern to Justice.</p>
@@ -1106,7 +1339,7 @@ function vTitle(){
   <p class="small">Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
 }
 function vHow(){
-  const steps=['Each battle is a real case on the Overworld Map. Pick any pin (or use arrow keys) to preview and enter.','On your turn, pick who answers, then the legal claim that reaches them. Sometimes blame is shared, and you need to find everyone who answers.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus. The timer pauses while reading or asking the Owl.','Right answers also charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Win to read the real verdict. On desktop, use keys 1 to 5, V for Precedent Strike, H for a hint, Esc to go back, and Enter to advance.'];
+  const steps=['Each battle is a real case on the Overworld Map. Pick any pin (or use arrow keys) to preview and enter. Cleared battles let you Skip intro (S).','On your turn, pick who answers, then the legal claim that reaches them. Sometimes blame is shared, and you need to find everyone who answers.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus. The timer pauses while reading or asking the Owl.','Right answers also charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Test yourself in Rapid Docket (timed) and New Cases (3-heart hypothetical survival), then export your Advocate Card.'];
   app.innerHTML=`<section class="how"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>How to play</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>
   <h3>The cast</h3><div class="roles">${Object.keys(ROLES).map(k=>`<div class="role">${sprite(k)}<b>${ROLES[k].r}</b><span>${ROLES[k].g}</span></div>`).join('')}</div>
   <div class="row"><button class="btn primary" data-act="map">To the map</button></div></section>`;
@@ -1132,6 +1365,7 @@ function vMap(){
   const all=S.cleared.includes('unsettled');
   const sel=Math.min(STAGES.length-1,Math.max(0,S.mapSel||0));
   const hn=NODES[sel];
+  const unlockedEndless=S.cleared.length>=2;
   app.innerHTML=`<section class="map"><div class="maphead"><h2>The quest map</h2>${hud()}<p class="small">Stars ${starTotal()}/18 · Trophies ${S.badges.length}/${BADGES.length} · Best combo x${S.bestCombo}</p><p>Pick a landmark on the map (or press arrows / 1 to 6) to preview the case and fight.</p></div>
   <div class="world" id="world-map">${worldSvg()}
     ${STAGES.map((s,i)=>{const nd=NODES[i],done=S.cleared.includes(s.id),n=S.stars[s.id]||0;return `<button class="mnode${done?' done':''}${i===sel?' sel':''}" data-act="msel" data-i="${i}" style="left:${nd.x}%;top:${nd.y}%" aria-label="${i+1}. ${esc(s.name)} (${nd.zone})">${sprite(s.beast.spr)}<span class="mnum">${i+1}</span>${done?`<span class="mstars" aria-hidden="true">${starsTxt(n)}</span>`:''}</button>`}).join('')}
@@ -1139,9 +1373,13 @@ function vMap(){
   </div>
   <div class="mstrip" role="tablist" aria-label="Cases">${STAGES.map((s,i)=>{const done=S.cleared.includes(s.id),n=S.stars[s.id]||0;return `<button class="mpill${done?' done':''}${i===sel?' sel':''}" data-act="msel" data-i="${i}"><b>${i+1}${done?` ${'★'.repeat(n)}`:''}</b><span>${esc(NODES[i].zone)}</span></button>`}).join('')}</div>
   <div class="brief" id="map-brief">${briefHtml(sel)}</div>
-  <div class="quest rapidq${S.cleared.length?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on the cases you have cleared.</span><small>${S.cleared.length?`Best score: ${S.rapidBest}`:'Clear one battle to unlock'}</small></div>
-  ${S.cleared.length?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
-  <div class="row">${all?'<button class="btn primary" data-act="end"><span>See the answer chart</span></button>':''}<button class="btn ghost" data-act="codex"><span>Codex and trophies</span></button></div></section>`;
+  <div class="modes">
+    <div class="quest rapidq${S.cleared.length?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on cleared cases.</span><small>${S.cleared.length?`Best score: ${S.rapidBest}`:'Clear 1 battle to unlock'}</small></div>
+    ${S.cleared.length?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
+    <div class="quest endlessq${unlockedEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 12 fresh hypothetical cases.</span><small>${unlockedEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
+    ${unlockedEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
+  </div>
+  <div class="row">${all?'<button class="btn primary" data-act="end"><span>See the answer chart</span></button>':''}<button class="btn ghost" data-act="codex"><span>Codex and trophies</span></button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button></div></section>`;
 }
 function startStage(i){
   clearBattleTimers();
@@ -1168,7 +1406,11 @@ function text(st,t){
 }
 function commands(st,t){
   const dis=S.animating?' disabled':'';
-  if(['intro','hint','result'].includes(S.phase))return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button>`;
+  if(S.phase==='intro'){
+    const replay=S.cleared.includes(st.id);
+    return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button>${replay?`<button class="btn ghost" data-act="skip-intro"${dis}><span>Skip intro</span><kbd class="keycap">S</kbd></button>`:''}`;
+  }
+  if(['hint','result'].includes(S.phase))return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button>`;
   if(S.phase==='split'){
     const sp=SPLITS[st.id],lg=S.splitGuess,rg=100-lg;
     return `<div class="split-card" id="split-card">
@@ -1430,7 +1672,7 @@ function vEnd(){
   <div class="chart" style="margin-top:14px">${CHART.map(c=>`<div class="crow${c.never?' never':''}">${sprite(c.r)}<div><b>${esc(c.w)}</b>${esc(c.when)}</div><div class="ex">${esc(c.ex)}</div></div>`).join('')}</div>
   <div class="scroll" style="margin-top:14px"><h3 style="margin-top:0">One more rule</h3><p>Contracts move costs between companies. They do not take away the rights of people who never signed them.</p>
   <h3>Credits</h3><p>Made with Claude, an AI model. Facts checked against court records and news reports as of December 2026. Not legal advice.</p></div>
-  <div class="row"><button class="btn primary" data-act="map">Back to the map</button><button class="btn ghost" data-act="codex">Codex and trophies</button></div></section>`;
+  <div class="row"><button class="btn primary" data-act="map">Back to the map</button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button><button class="btn ghost" data-act="codex">Codex and trophies</button></div></section>`;
   later(()=>confetti(60));
 }
 function curTheme(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
@@ -1452,10 +1694,10 @@ document.addEventListener('dblclick',e=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-  if(S.animating&&['next','pick','back','move','counter','hint','verdict','verdict-strike','split-lock','split-next'].includes(a))return;
-  if(!['sound','counter','move','rq','verdict-strike','split-lock'].includes(a))SFX.blip();
+  if(S.animating&&['next','skip-intro','pick','back','move','counter','hint','verdict','verdict-strike','split-lock','split-next'].includes(a))return;
+  if(!['sound','counter','move','rq','eq','verdict-strike','split-lock','copy-card','png-card'].includes(a))SFX.blip();
   if(snd.on&&snd.music&&!mus)syncMusic();
-  if(a==='home')go('title');else if(a==='map')go('map');else if(a==='how')go('how');else if(a==='codex')go('codex');else if(a==='end')go('end');
+  if(a==='home')go('title');else if(a==='map')go('map');else if(a==='how')go('how');else if(a==='codex')go('codex');else if(a==='end')go('end');else if(a==='card')go('card');
   else if(a==='theme'){const t=curTheme()==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('wa-theme',t)}catch(err){}}
   else if(a==='sound'){if(snd.on&&!snd.music){snd.music=true}else if(snd.on){snd.on=false;snd.music=false}else{snd.on=true}soundUI();if(snd.on)SFX.blip()}
   else if(a==='msel')updateMapSel(+b.dataset.i);
@@ -1464,7 +1706,14 @@ document.addEventListener('click',e=>{
   else if(a==='rapidgo')rapidStart();
   else if(a==='rq')rapidAnswer(+b.dataset.i);
   else if(a==='rnext')rapidNext();
+  else if(a==='endless')go('endless');
+  else if(a==='endlessgo')endlessStart();
+  else if(a==='eq')endlessAnswer(+b.dataset.i);
+  else if(a==='enext')endlessNext();
+  else if(a==='copy-card')copyCard();
+  else if(a==='png-card')downloadCardPng();
   else if(a==='next')next();
+  else if(a==='skip-intro')enterTurn(0);
   else if(a==='pick'){S.pick=b.dataset.p;render()}
   else if(a==='back'){S.pick=null;render()}
   else if(a==='move')choose(S.pick,b.dataset.m);
@@ -1477,7 +1726,7 @@ document.addEventListener('click',e=>{
   else if(a==='verdict')finish();
   else if(a==='reset'){
     if(b.dataset.arm!=='1'){b.dataset.arm='1';b.querySelector('span').textContent='Tap again to confirm reset';setTimeout(()=>{if(b.isConnected){b.dataset.arm='0';b.querySelector('span').textContent='Reset progress'}},4000)}
-    else{try{localStorage.removeItem('wa-save')}catch(err){}Object.assign(S,{xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],mapSel:0,combo:0});go('title')}
+    else{try{localStorage.removeItem('wa-save')}catch(err){}Object.assign(S,{xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],mapSel:0,combo:0});go('title')}
   }
 });
 document.addEventListener('keydown',e=>{
@@ -1514,6 +1763,13 @@ document.addEventListener('keydown',e=>{
     if(S.screen==='battle'&&S.phase==='turn'&&S.pick){
       const bk=app.querySelector('[data-act="back"]');
       if(bk&&!bk.disabled){e.preventDefault();bk.click()}
+    }
+    return;
+  }
+  if(e.key==='s'||e.key==='S'){
+    if(S.screen==='battle'&&S.phase==='intro'){
+      const sk=app.querySelector('[data-act="skip-intro"]');
+      if(sk&&!sk.disabled){e.preventDefault();sk.click()}
     }
     return;
   }
