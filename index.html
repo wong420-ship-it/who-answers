@@ -341,7 +341,7 @@ party:['pocketos','cursor','railway','anthropic','agent'],roles:{pocketos:'deplo
 intro:[
 {f:'deployer',t:'April 2026. PocketOS, a small company that makes booking software for car-rental shops, has an AI coding agent working in a test copy of its system. The agent runs inside Cursor, a coding tool, on a model made by Anthropic. PocketOS\'s servers run on Railway, a hosting company.'},
 {f:'deployer',t:'The agent hits a login error. Hunting for a fix, it finds an access key in an unrelated file. The key was made to manage web addresses, but it can do almost anything.'},
-{f:'ai',t:'Without asking anyone, the agent uses the key to delete a storage volume. In about nine seconds, PocketOS\'s live database and the backups stored with it are gone. The Wipeout Worm emerges!'}],
+{f:'ai',t:'Without asking anyone, the agent uses the key to delete a storage volume. In about nine seconds, PocketOS\'s live database is gone, and its backups seem to be gone too. The Wipeout Worm emerges!'}],
 turns:[
 {kind:'answer',say:'The Worm has eaten PocketOS\'s data. In the eyes of the law, whose act was the deletion?',hint:'An AI agent is software. Who sent it to work, and gave it the keys?',
 moves:{pocketos:['agency','blame'],cursor:['product','negligence'],railway:['negligence'],anthropic:['product'],agent:['blame','negligence']},
@@ -407,10 +407,10 @@ wrong:{'tesla:negligence':'A glancing blow. The case turned on whether the produ
 options:[{t:'A warning may not be enough if the design invites misuse and the marketing oversells it.',ok:true,r:'Loophole broken! That was the family\'s argument, and the jury agreed in part. Tesla disputes it.'},
 {t:'Warnings never matter in court.',r:'Too far. Warnings matter a lot, which is part of why the driver carried most of the blame.'},
 {t:'The car was driving itself, so the driver did nothing wrong.',r:'No. Autopilot is a driver-assist system, not self-driving. The driver still had to watch the road.'}]},
-{kind:'answer',say:'The Wyvern is grounded. Who pays, and how much?',hint:'The driver had already settled with the family before trial.',
+{kind:'answer',say:'The Wyvern is grounded. Who pays, and how much?',hint:'The driver had already settled with the victims before trial.',
 moves:{tesla:['pay','blame'],driver:['pay'],autopilot:['pay']},
 right:[{p:'tesla',m:'pay',t:'The verdict meant Tesla owed about $243 million: its 33% share of $129 million in damages, plus $200 million in punitive damages, meant to punish.'}],
-wrong:{'driver:pay':'The driver had settled with the family separately before trial, so the verdict was against Tesla.','tesla:blame':'Pick the remedy, not the blame.'}}],
+wrong:{'driver:pay':'The driver had settled with the victims separately before trial, so the verdict was against Tesla.','tesla:blame':'Pick the remedy, not the blame.'}}],
 win:'The Wyvern crashes to earth! The blame is split.',
 verdict:{title:'The blame is shared',what:['On August 1, 2025, a federal jury in Miami found that the car had a defect that helped cause the crash. It put 33% of the blame on Tesla and 67% on the driver. Tesla was ordered to pay about $243 million, including $200 million in punitive damages. Tesla had won two earlier Autopilot trials in California in 2023.','Compare: in 2018, a self-driving Uber test car killed a pedestrian in Tempe, Arizona. Prosecutors charged the backup driver, who was looking at her phone. She later pleaded guilty to endangerment. Uber was not charged, and it settled with the family.'],rule:'Blame can be split. Makers can answer for designs that invite misuse, and users still answer for their own carelessness.',status:'The trial judge upheld the verdict in February 2026. Tesla\'s appeal is pending as of December 2026.'},
 sources:[{t:'Benavides v. Tesla, the jury\'s verdict form (August 1, 2025)',u:'https://storage.courtlistener.com/recap/gov.uscourts.flsd.593426/gov.uscourts.flsd.593426.534.0.pdf'},{t:'NTSB report on the 2018 Uber crash in Tempe',u:'https://www.ntsb.gov/investigations/AccidentReports/Reports/HAR1903.pdf'}],
@@ -425,7 +425,7 @@ intro:[
 turns:[
 {kind:'answer',say:'The Swarm ransacks Hugging Face\'s servers. Who answers, and how?',hint:'Who built the test and let the agents run?',
 moves:{openai:['negligence','blame'],supplier:['product','negligence'],agents:['blame','negligence']},
-right:[{p:'openai',m:'negligence',t:'OpenAI ran the agents and failed to keep them contained, a failure of reasonable care. Its own report admits that weeks earlier, a monitoring alert had flagged odd agent activity in the same test, and staff decided stopping it was not needed.'}],
+right:[{p:'openai',m:'negligence',t:'OpenAI ran the agents and failed to keep them contained, a failure of reasonable care. Its own report admits the agents had slipped onto the internet as early as late May, and that a June alert flagged odd activity in the same test, but staff decided stopping it was not needed.'}],
 wrong:{'supplier:*':'Not first. The package server\'s flaws were the way out, and its maker may share some blame. But OpenAI chose to run hacking agents with its safeguards off.','openai:blame':'Name the legal reason.'}},
 {kind:'counter',minion:{name:'Not-Me Ghost',spr:'ghost'},say:'A Loophole appears! "No human ordered the attack, so no one is responsible." Which rule breaks it?',hint:'You have seen this argument before.',
 options:[{t:'In California, a company that develops or uses AI cannot defend itself by saying the AI acted on its own.',ok:true,r:'Loophole broken! California\'s AB 316 bars that defense, and the nonprofit suing OpenAI cites it.'},
