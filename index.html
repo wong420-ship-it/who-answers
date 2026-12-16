@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who Answers?</title>
-<meta name="claude:search" content="A pocket role-playing game that explains who is legally responsible when an AI system causes harm. Players battle Harm Beasts drawn from real cases (a chatbot's false promise, an AI agent deleting data, a hiring screener, a driver-assist crash, AI agents hacking a company) by choosing which party answers and which legal claim applies, breaking the loopholes companies raise, then reading the real verdict. Pixel-art sprites, turn-based battles, a quest map, a codex of plain-language legal terms and an answer chart, in the style of a classic JRPG.">
+<meta name="claude:search" content="A pocket role-playing game that explains who is legally responsible when an AI system causes harm. Players battle Harm Beasts drawn from real cases (a chatbot's false promise, an AI agent deleting data, a hiring screener, a driver-assist crash, AI agents hacking a company) by choosing which party answers and which legal claim applies, breaking the loopholes companies raise, then reading the real verdict. Pixel-art sprites, animated pre-battle cutscenes, turn-based battles, an interactive quest map, an evidence drawer, a codex of plain-language legal terms and an answer chart, in the style of a classic JRPG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@
 --win1:#2a3d99;--win2:#101a4c;--edge:#f4f4ff;--gold:#ffd23f;--red:#ff5a5f;--mint:#5ff2c8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Pixelify Sans",ui-rounded,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -326,7 +327,62 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .timer i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--mint));transition:width .25s linear}
 .timer.low i{animation:pulse .5s infinite}
 .btn.right{border-color:var(--mint);background:#1d7a5c}.btn.wrong{border-color:var(--red);background:#7a1d2a}
+
+/* ambient arena particles */
+.bit-fall{animation:bitFall 3.8s linear infinite}
+.bit-fall.d2{animation-delay:-1.9s}
+@keyframes bitFall{0%{transform:translateY(-20px);opacity:0}15%{opacity:.85}85%{opacity:.85}100%{transform:translateY(140px);opacity:0}}
+.mote-rise{animation:moteRise 5.2s ease-in-out infinite}
+.mote-rise.d2{animation-delay:-2.6s}
+@keyframes moteRise{0%{transform:translateY(24px);opacity:0}30%{opacity:.55}70%{opacity:.55}100%{transform:translateY(-64px);opacity:0}}
+.ember-rise{animation:emberRise 3.2s ease-out infinite}
+.ember-rise.d2{animation-delay:-1.6s}
+@keyframes emberRise{0%{transform:translateY(18px);opacity:.9}100%{transform:translateY(-78px) translateX(-16px);opacity:0}}
+.spark-blink{animation:twinkle 1.4s steps(2,end) infinite}
+
+/* pre-battle cutscene theater */
+.theater{position:relative;display:grid;gap:8px;width:100%;max-width:680px;justify-self:center;padding:10px;border:3px solid var(--edge);border-radius:12px;background:#0a0f2c;color:#fff;box-shadow:0 0 0 3px var(--win2)}
+.cs-stage{position:relative;aspect-ratio:16/9;width:100%;border-radius:8px;overflow:hidden;border:2px solid #ffffff33;background:#0b1036}
+.cs-stage svg{width:100%;height:100%}
+.cs-in{animation:csIn .32s ease-out}
+@keyframes csIn{from{opacity:.2;transform:scale(.98)}to{opacity:1;transform:none}}
+.cs-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 4px}
+.cs-cap{font:11px/1.4 "Press Start 2P",ui-monospace,monospace;color:var(--gold)}
+.cs-dots{display:flex;gap:6px;align-items:center}
+.cs-dots i{width:10px;height:10px;border-radius:3px;background:#ffffff33;border:1px solid #ffffff66}
+.cs-dots i.on{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+.cs-stamp{transform-origin:center;animation:csStamp .38s cubic-bezier(.15,1.5,.4,1) both}
+@keyframes csStamp{0%{opacity:0;transform:scale(2.1) rotate(-14deg)}75%{opacity:1;transform:scale(.94) rotate(-6deg)}100%{transform:scale(1) rotate(-6deg)}}
+.cs-blink{animation:led .6s steps(2,end) infinite}
+.cs-float{animation:bob 2s ease-in-out infinite}
+.cs-drop{animation:csDrop 1.4s ease-in infinite}
+@keyframes csDrop{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}80%{transform:translateY(26px);opacity:1}100%{transform:translateY(30px);opacity:0}}
+.cs-beam{animation:csBeam 1.2s linear infinite}
+@keyframes csBeam{0%{transform:translateX(-16px)}50%{transform:translateX(16px)}100%{transform:translateX(-16px)}}
+
+/* boss title splash */
+.bsplash{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#0a0f2cc8;cursor:pointer}
+.bs-box{position:relative;display:grid;justify-items:center;gap:10px;text-align:center;padding:24px 32px;max-width:min(92vw,520px);border:3px solid var(--gold);border-radius:14px;background:repeating-linear-gradient(-25deg,#101a4c,#101a4c 14px,#1b2b75 14px,#1b2b75 28px);color:#fff;box-shadow:0 0 0 4px #1b1b2f,0 14px 0 #0006;animation:pop .95s ease-out forwards}
+.bs-box svg{width:96px;height:96px;filter:drop-shadow(0 5px 0 #0009)}
+.bs-case{font:10px/1.4 "Press Start 2P",ui-monospace,monospace;color:var(--mint)}
+.bs-name{font:clamp(18px,3.5vw,26px)/1.3 "Press Start 2P",ui-monospace,monospace;color:var(--gold)}
+
+/* evidence drawer modal */
+.ev-modal{position:fixed;inset:0;z-index:24;display:grid;place-items:center;padding:16px;background:#0a0f2cb8}
+.ev-sheet{width:min(100%,760px);max-height:88vh;overflow-y:auto;display:grid;gap:12px;background:var(--bg);color:var(--ink);border:3px solid var(--edge);border-radius:14px;padding:18px;box-shadow:0 0 0 4px var(--win2),0 12px 0 #0006}
+.ev-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ev-head h2{margin:0;font-size:clamp(13px,2.2vw,16px)}
+.ev-head .btn{flex:none;white-space:nowrap}
+@media(max-width:600px){.ev-head .keycap{display:none}}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ev-card{display:grid;gap:6px;align-content:start;padding:12px;border-radius:10px;background:var(--card);border:3px solid var(--line)}
+.ev-top{display:flex;align-items:center;gap:8px}
+.ev-top svg{width:34px;height:34px;flex:none}
+.ev-top b{font:11px/1.4 "Press Start 2P",ui-monospace,monospace}
+.ev-card p{margin:0;font-size:15px}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.spr .f1{opacity:1!important}.spr .f2{opacity:0!important}}
+
 </style>
 </head>
 <body>
@@ -467,6 +523,8 @@ worm:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rend
 <g fill="#1c2a3d" stroke="#0b111b" stroke-width="2"><rect x="18" y="18" width="44" height="96"/><rect x="74" y="18" width="44" height="96"/><rect x="202" y="18" width="44" height="96"/><rect x="258" y="18" width="44" height="96"/></g>
 <g fill="#0e1622"><rect x="24" y="26" width="32" height="16"/><rect x="24" y="48" width="32" height="16"/><rect x="24" y="70" width="32" height="16"/><rect x="80" y="26" width="32" height="16"/><rect x="80" y="48" width="32" height="16"/><rect x="80" y="70" width="32" height="16"/><rect x="208" y="26" width="32" height="16"/><rect x="208" y="48" width="32" height="16"/><rect x="208" y="70" width="32" height="16"/><rect x="264" y="26" width="32" height="16"/><rect x="264" y="48" width="32" height="16"/><rect x="264" y="70" width="32" height="16"/></g>
 <g><rect class="led1" x="28" y="30" width="4" height="4" fill="#5ff2c8"/><rect class="led2" x="36" y="30" width="4" height="4" fill="#ff5a5f"/><rect class="led3" x="28" y="52" width="4" height="4" fill="#7fe3ff"/><rect class="led1" x="84" y="30" width="4" height="4" fill="#ff5a5f"/><rect class="led2" x="84" y="52" width="4" height="4" fill="#5ff2c8"/><rect class="led3" x="92" y="74" width="4" height="4" fill="#ffd23f"/><rect class="led2" x="212" y="30" width="4" height="4" fill="#5ff2c8"/><rect class="led1" x="220" y="52" width="4" height="4" fill="#ff5a5f"/><rect class="led3" x="268" y="30" width="4" height="4" fill="#7fe3ff"/><rect class="led1" x="276" y="74" width="4" height="4" fill="#ff5a5f"/></g>
+<g class="bit-fall" fill="#7fe3ff"><rect x="136" y="20" width="3" height="3"/><rect x="176" y="36" width="3" height="3"/><rect x="248" y="14" width="3" height="3"/></g>
+<g class="bit-fall d2" fill="#5ff2c8"><rect x="64" y="24" width="3" height="3"/><rect x="156" y="12" width="3" height="3"/><rect x="296" y="28" width="3" height="3"/></g>
 <rect x="132" y="28" width="56" height="40" fill="#131c2b" stroke="#2c3f57" stroke-width="2"/><rect x="138" y="34" width="44" height="28" fill="#1b2e3d"/><rect class="led3" x="144" y="40" width="32" height="4" fill="#ff5a5f"/><rect x="144" y="48" width="22" height="4" fill="#7fe3ff"/>
 </svg>`,
 golem:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
@@ -476,6 +534,8 @@ golem:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-ren
 <rect x="114" y="18" width="92" height="96" fill="#5e5a55" stroke="#2c2926" stroke-width="3"/><rect x="124" y="28" width="72" height="86" fill="#89a8b8"/>
 <rect x="158" y="28" width="4" height="86" fill="#2c2926"/><rect x="124" y="66" width="72" height="4" fill="#2c2926"/>
 <rect x="108" y="6" width="104" height="12" fill="#3a3632"/><rect class="led2" x="122" y="10" width="12" height="4" fill="#ff5a5f"/><rect class="led1" x="186" y="10" width="12" height="4" fill="#5ff2c8"/>
+<g class="mote-rise" fill="#fff5d6"><rect x="44" y="96" width="3" height="3"/><rect x="150" y="102" width="3" height="3"/><rect x="266" y="94" width="3" height="3"/></g>
+<g class="mote-rise d2" fill="#ffd23f"><rect x="92" y="106" width="2" height="2"/><rect x="218" y="98" width="2" height="2"/></g>
 </svg>`,
 wyvern:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
 <rect width="320" height="36" fill="#e65c4f"/><rect y="36" width="320" height="36" fill="#f7965c"/><rect y="72" width="320" height="34" fill="#ffd27d"/>
@@ -485,6 +545,8 @@ wyvern:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-re
 <rect y="110" width="320" height="70" fill="#353642"/><rect y="110" width="320" height="6" fill="#5a5c6d"/>
 <g fill="#ffd23f"><rect x="14" y="142" width="32" height="5"/><rect x="74" y="142" width="32" height="5"/><rect x="134" y="142" width="32" height="5"/><rect x="194" y="142" width="32" height="5"/><rect x="254" y="142" width="32" height="5"/></g>
 <rect x="292" y="88" width="3" height="24" fill="#9aa5b1"/><polygon points="288,72 299,72 303,76 303,85 299,89 288,89 284,85 284,76" fill="#d64545" stroke="#fff" stroke-width="1.5"/>
+<g class="ember-rise" fill="#fff59d"><rect x="64" y="118" width="3" height="3"/><rect x="164" y="122" width="3" height="3"/><rect x="242" y="116" width="3" height="3"/></g>
+<g class="ember-rise d2" fill="#ff5a5f"><rect x="112" y="126" width="3" height="3"/><rect x="206" y="120" width="3" height="3"/></g>
 </svg>`,
 swarm:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
 <rect width="320" height="180" fill="#081811"/><rect y="114" width="320" height="66" fill="#0d2a1c"/>
@@ -493,6 +555,7 @@ swarm:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-ren
 <path d="M138 28 L152 54 L142 74 L164 106" fill="none" stroke="#ff5a5f" stroke-width="2"/>
 <g fill="#143a27"><rect x="18" y="34" width="66" height="52" stroke="#2c6f4e" stroke-width="2"/><rect x="236" y="34" width="66" height="52" stroke="#2c6f4e" stroke-width="2"/></g>
 <rect class="led1" x="26" y="44" width="30" height="4" fill="#5ff2c8"/><rect class="led3" x="26" y="54" width="44" height="4" fill="#ff5a5f"/><rect class="led2" x="244" y="44" width="42" height="4" fill="#ff5a5f"/><rect class="led1" x="244" y="54" width="28" height="4" fill="#5ff2c8"/>
+<g class="spark-blink" fill="#5ff2c8"><rect x="96" y="46" width="3" height="3"/><rect x="222" y="72" width="3" height="3"/><rect x="158" y="14" width="3" height="3"/></g>
 </svg>`,
 unsettled:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
 <rect width="320" height="180" fill="#7078a0"/><rect y="56" width="320" height="60" fill="#8b94bd"/><rect y="116" width="320" height="64" fill="#6b7194"/>
@@ -500,8 +563,10 @@ unsettled:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape
 <g fill="#ffd23f"><rect x="148" y="14" width="24" height="3"/><rect x="159" y="10" width="2" height="10"/><rect x="146" y="17" width="6" height="4"/><rect x="168" y="17" width="6" height="4"/></g>
 <g class="fog1" fill="#d6dcf544"><rect x="0" y="74" width="320" height="16"/><rect x="20" y="108" width="280" height="14"/></g>
 <g class="fog2" fill="#ffffff33"><rect x="-20" y="92" width="360" height="12"/><rect x="10" y="128" width="300" height="10"/></g>
+<g class="mote-rise" fill="#fff4b0"><rect x="128" y="88" width="3" height="3"/><rect x="192" y="96" width="3" height="3"/></g>
 </svg>`
 };
+
 const ROLES={
 deployer:{r:'Deployer',g:'the business using the AI'},
 builder:{r:'Builder',g:'the company that made the AI'},
@@ -822,13 +887,295 @@ const HYPOS=[
  why:'No US or Canadian law treats an AI system as a legal person. The law always looks for the people and companies behind it.'}
 ];
 
+
+const CUTSCENES={
+phantom:[
+  {caption:'ACT 1 · THE REALM',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#16224a"/><rect y="128" width="320" height="52" fill="#28503d"/>
+    <g transform="translate(116 40)" stroke="#1b1b2f" stroke-width="2">
+      <polygon points="44,0 0,22 88,22" fill="#ece6d4"/><rect x="6" y="22" width="76" height="62" fill="#d8d1bd"/>
+      <rect x="14" y="28" width="10" height="50" fill="#f5f1e4"/><rect x="38" y="28" width="10" height="50" fill="#f5f1e4"/><rect x="62" y="28" width="10" height="50" fill="#f5f1e4"/>
+      <circle cx="44" cy="13" r="3" fill="#ffd23f"/>
+    </g>
+    <g class="cs-float" transform="translate(52 68)">
+      <rect width="36" height="32" rx="4" fill="#101a4c" stroke="#ffd23f" stroke-width="2"/>
+      <rect x="8" y="8" width="6" height="6" fill="#5ff2c8"/><rect x="22" y="8" width="6" height="6" fill="#5ff2c8"/>
+      <rect x="10" y="20" width="16" height="4" fill="#b8c4d6"/>
+    </g>
+    <g class="cs-float" style="animation-delay:-.8s" transform="translate(232 64)">
+      <rect width="36" height="36" rx="6" fill="#2a3d99" stroke="#f4f4ff" stroke-width="2"/>
+      <rect x="9" y="10" width="6" height="6" fill="#ffd23f"/><rect x="21" y="10" width="6" height="6" fill="#ffd23f"/>
+      <polygon points="18,17 14,23 22,23" fill="#f2994a"/>
+    </g>
+  </svg>`},
+  {caption:'HOW LAW WORKS',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#1b2656"/><rect y="140" width="320" height="40" fill="#101a4c"/>
+    <rect x="154" y="34" width="12" height="96" fill="#ffd23f" stroke="#1b1b2f" stroke-width="2"/>
+    <rect x="84" y="42" width="152" height="10" fill="#ffd23f" stroke="#1b1b2f" stroke-width="2"/>
+    <rect x="116" y="128" width="88" height="14" fill="#d9c49a" stroke="#1b1b2f" stroke-width="2"/>
+    <g class="cs-float">
+      <line x1="94" y1="52" x2="94" y2="86" stroke="#f4f4ff" stroke-width="2"/>
+      <rect x="70" y="86" width="48" height="10" fill="#5ff2c8" stroke="#1b1b2f" stroke-width="2"/>
+    </g>
+    <g class="cs-float" style="animation-delay:-1s">
+      <line x1="226" y1="52" x2="226" y2="86" stroke="#f4f4ff" stroke-width="2"/>
+      <rect x="202" y="86" width="48" height="10" fill="#ff5a5f" stroke="#1b1b2f" stroke-width="2"/>
+    </g>
+    <text x="160" y="24" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="11" font-weight="bold">WHO ANSWERS? + WHICH CLAIM?</text>
+  </svg>`},
+  {caption:'RULE #1 · NOT A PERSON',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#101a4c"/>
+    <g transform="translate(132 54)" opacity=".55">
+      <rect x="6" y="10" width="44" height="40" rx="4" fill="#b8c4d6" stroke="#7fe3ff" stroke-width="2"/>
+      <rect x="14" y="22" width="10" height="8" fill="#5ff2c8"/><rect x="32" y="22" width="10" height="8" fill="#5ff2c8"/>
+      <rect x="18" y="38" width="20" height="4" fill="#12304a"/>
+    </g>
+    <g class="cs-beam">
+      <polygon points="48,74 92,66 92,82" fill="#ffd23f"/>
+      <line x1="90" y1="74" x2="262" y2="74" stroke="#7fe3ff" stroke-width="6" stroke-dasharray="10 6"/>
+      <polygon points="274,74 256,64 256,84" fill="#ff5a5f"/>
+    </g>
+    <rect x="68" y="128" width="184" height="24" rx="4" fill="#1b2656" stroke="#ff5a5f" stroke-width="2"/>
+    <text x="160" y="144" text-anchor="middle" fill="#ff5a5f" font-family="monospace" font-size="11" font-weight="bold">AI = TOOL (PASSES THROUGH)</text>
+  </svg>`},
+  {caption:'NOVEMBER 2022 · AIR CANADA',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#162542"/><rect y="126" width="320" height="54" fill="#2c3e5e"/>
+    <rect x="128" y="34" width="144" height="88" rx="6" fill="#0e182d" stroke="#a9cbe8" stroke-width="3"/>
+    <rect x="136" y="42" width="128" height="72" fill="#dcefff"/>
+    <rect x="142" y="48" width="116" height="16" fill="#d64545"/>
+    <text x="200" y="60" text-anchor="middle" fill="#fff" font-family="monospace" font-size="10" font-weight="bold">AIRLINE CHATBOT</text>
+    <rect x="148" y="72" width="96" height="32" rx="4" fill="#5ff2c8" stroke="#1b1b2f" stroke-width="2"/>
+    <text x="196" y="92" text-anchor="middle" fill="#1b1b2f" font-family="monospace" font-size="10" font-weight="bold">BEREAVEMENT?</text>
+    <g transform="translate(46 66)">
+      <rect x="8" y="0" width="24" height="22" fill="#f2c29b" stroke="#1b1b2f" stroke-width="2"/>
+      <rect x="6" y="-4" width="28" height="8" fill="#e85d3f" stroke="#1b1b2f" stroke-width="2"/>
+      <rect x="4" y="22" width="32" height="34" fill="#e86a92" stroke="#1b1b2f" stroke-width="2"/>
+    </g>
+    <rect x="34" y="120" width="76" height="10" fill="#b8c4d6" stroke="#1b1b2f" stroke-width="2"/>
+  </svg>`},
+  {caption:'THE CONTRADICTION',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="160" height="180" fill="#142d4c"/><rect x="160" width="160" height="180" fill="#2b2024"/>
+    <rect x="158" width="4" height="180" fill="#ffd23f"/>
+    <rect x="16" y="28" width="128" height="116" rx="6" fill="#101a4c" stroke="#5ff2c8" stroke-width="3"/>
+    <text x="80" y="54" text-anchor="middle" fill="#5ff2c8" font-family="monospace" font-size="11" font-weight="bold">CHATBOT SAYS:</text>
+    <rect x="28" y="68" width="104" height="44" rx="4" fill="#5ff2c8"/>
+    <text x="80" y="88" text-anchor="middle" fill="#1b1b2f" font-family="monospace" font-size="11" font-weight="bold">BOOK NOW!</text>
+    <text x="80" y="103" text-anchor="middle" fill="#1b1b2f" font-family="monospace" font-size="10" font-weight="bold">APPLY IN 90 DAYS</text>
+    <rect x="176" y="28" width="128" height="116" rx="6" fill="#3a2e28" stroke="#ff5a5f" stroke-width="3"/>
+    <text x="240" y="54" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="11" font-weight="bold">OTHER PAGE:</text>
+    <rect x="188" y="68" width="104" height="44" rx="4" fill="#f3e6c4"/>
+    <text x="240" y="88" text-anchor="middle" fill="#7a2e1f" font-family="monospace" font-size="10" font-weight="bold">NO CLAIMS</text>
+    <text x="240" y="103" text-anchor="middle" fill="#7a2e1f" font-family="monospace" font-size="10" font-weight="bold">AFTER TRAVEL</text>
+  </svg>`},
+  {caption:'DISCOUNT DENIED!',sfx:'stamp',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#1e2a4a"/><rect y="120" width="320" height="60" fill="#101a30"/>
+    <g class="cs-beam" fill="#d8e0ea">
+      <rect x="34" y="42" width="54" height="10"/><rect x="46" y="32" width="12" height="10"/><rect x="54" y="52" width="18" height="6"/>
+    </g>
+    <rect x="92" y="72" width="136" height="72" rx="6" fill="#f3e6c4" stroke="#1b1b2f" stroke-width="3"/>
+    <rect x="108" y="86" width="104" height="8" fill="#c2b290"/><rect x="108" y="102" width="80" height="8" fill="#c2b290"/>
+    <g class="cs-stamp">
+      <rect x="104" y="82" width="112" height="36" rx="4" fill="#ff5a5f" stroke="#fff" stroke-width="3"/>
+      <text x="160" y="106" text-anchor="middle" fill="#fff" font-family="monospace" font-size="18" font-weight="bold">DENIED</text>
+    </g>
+  </svg>`}
+],
+worm:[
+  {caption:'APRIL 2026 · POCKETOS',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#101824"/>
+    <rect x="24" y="24" width="272" height="132" rx="6" fill="#162233" stroke="#2f3d8c" stroke-width="3"/>
+    <rect x="36" y="36" width="144" height="18" fill="#1f9e8f"/><text x="108" y="49" text-anchor="middle" fill="#fff" font-family="monospace" font-size="10" font-weight="bold">CURSOR · TEST COPY</text>
+    <rect x="192" y="36" width="92" height="18" fill="#2a3d99"/><text x="238" y="49" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="10" font-weight="bold">RAILWAY</text>
+    <rect class="cs-blink" x="48" y="74" width="224" height="44" rx="4" fill="#7a1d2a" stroke="#ff5a5f" stroke-width="3"/>
+    <text x="160" y="102" text-anchor="middle" fill="#fff" font-family="monospace" font-size="16" font-weight="bold">! LOGIN ERROR !</text>
+  </svg>`},
+  {caption:'THE OVER-POWERED KEY',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#101824"/>
+    <rect x="34" y="36" width="96" height="96" rx="4" fill="#1c2a3d" stroke="#5ff2c8" stroke-width="2"/>
+    <rect x="46" y="52" width="72" height="10" fill="#2f4a5e"/><rect x="46" y="72" width="72" height="10" fill="#2f4a5e"/><rect x="46" y="92" width="72" height="10" fill="#2f4a5e"/>
+    <g class="cs-float" transform="translate(178 48)">
+      <rect width="106" height="72" rx="6" fill="#1b2640" stroke="#ffd23f" stroke-width="3"/>
+      <circle cx="32" cy="34" r="12" fill="none" stroke="#ffd23f" stroke-width="5"/>
+      <rect x="44" y="31" width="44" height="6" fill="#ffd23f"/><rect x="74" y="37" width="6" height="8" fill="#ffd23f"/><rect x="84" y="37" width="6" height="6" fill="#ffd23f"/>
+      <text x="53" y="62" text-anchor="middle" fill="#ff5a5f" font-family="monospace" font-size="10" font-weight="bold">FULL ACCESS</text>
+    </g>
+    <line x1="134" y1="84" x2="172" y2="84" stroke="#5ff2c8" stroke-width="4" stroke-dasharray="6 4"/>
+  </svg>`},
+  {caption:'9 SECONDS TO WIPEOUT',sfx:'alarm',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#1b0e16"/>
+    <rect x="28" y="22" width="84" height="30" rx="4" fill="#ff5a5f"/>
+    <text x="70" y="42" text-anchor="middle" fill="#fff" font-family="monospace" font-size="16" font-weight="bold">00:09s</text>
+    <g transform="translate(132 30)">
+      <rect width="156" height="104" rx="6" fill="#141e2e" stroke="#ff5a5f" stroke-width="3"/>
+      <rect x="16" y="18" width="124" height="16" fill="#22354a"/><rect class="cs-blink" x="20" y="22" width="42" height="8" fill="#ff5a5f"/>
+      <rect x="16" y="44" width="124" height="16" fill="#22354a"/><rect class="cs-drop" x="20" y="48" width="66" height="8" fill="#5fb7ff"/>
+      <rect x="16" y="70" width="124" height="16" fill="#22354a"/>
+    </g>
+    <text x="160" y="158" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="12" font-weight="bold">LIVE DB + BACKUPS WIPED</text>
+  </svg>`}
+],
+golem:[
+  {caption:'100+ APPLICATIONS SENT',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#2b2723"/><rect y="128" width="320" height="52" fill="#6f604c"/>
+    <rect x="184" y="24" width="108" height="114" fill="#3a3632" stroke="#ffd23f" stroke-width="3"/>
+    <rect x="196" y="40" width="84" height="24" fill="#101a4c"/>
+    <text x="238" y="56" text-anchor="middle" fill="#5ff2c8" font-family="monospace" font-size="10" font-weight="bold">WORKDAY AI</text>
+    <g class="cs-beam">
+      <rect x="40" y="64" width="34" height="22" fill="#f5f1e4" stroke="#1b1b2f" stroke-width="2"/>
+      <rect x="92" y="84" width="34" height="22" fill="#f5f1e4" stroke="#1b1b2f" stroke-width="2"/>
+      <rect x="136" y="54" width="34" height="22" fill="#f5f1e4" stroke="#1b1b2f" stroke-width="2"/>
+    </g>
+    <text x="96" y="34" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="11" font-weight="bold">100+ APPS</text>
+  </svg>`},
+  {caption:'1:50 AM REJECTION',sfx:'stamp',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#1b1e36"/>
+    <rect x="28" y="24" width="116" height="46" rx="6" fill="#0a0f2c" stroke="#7fe3ff" stroke-width="3"/>
+    <text x="86" y="54" text-anchor="middle" fill="#7fe3ff" font-family="monospace" font-size="18" font-weight="bold">1:50 AM</text>
+    <rect x="158" y="32" width="134" height="112" rx="6" fill="#f5f1e4" stroke="#1b1b2f" stroke-width="3"/>
+    <rect x="172" y="48" width="104" height="8" fill="#b9b3a9"/><rect x="172" y="64" width="88" height="8" fill="#b9b3a9"/>
+    <g class="cs-stamp">
+      <rect x="166" y="86" width="118" height="34" rx="4" fill="#ff5a5f" stroke="#1b1b2f" stroke-width="2"/>
+      <text x="225" y="108" text-anchor="middle" fill="#fff" font-family="monospace" font-size="15" font-weight="bold">REJECTED</text>
+    </g>
+    <text x="86" y="104" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="10" font-weight="bold">&lt; 1 HOUR LATER</text>
+  </svg>`},
+  {caption:'THE GATE LOCKS',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#2c241d"/><rect y="128" width="320" height="52" fill="#5e5a55"/>
+    <rect x="92" y="18" width="136" height="114" fill="#101824" stroke="#8f8a83" stroke-width="4"/>
+    <g fill="#5e5a55"><rect x="112" y="22" width="10" height="106"/><rect x="140" y="22" width="10" height="106"/><rect x="168" y="22" width="10" height="106"/><rect x="196" y="22" width="10" height="106"/></g>
+    <rect class="cs-blink" x="108" y="6" width="104" height="14" fill="#ff5a5f"/>
+    <text x="160" y="162" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="12" font-weight="bold">SCREENED OUT AT THE DOOR</text>
+  </svg>`}
+],
+wyvern:[
+  {caption:'APRIL 2019 · KEY LARGO',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="40" fill="#e65c4f"/><rect y="40" width="320" height="42" fill="#f7965c"/><rect y="82" width="320" height="32" fill="#ffd27d"/>
+    <circle cx="242" cy="70" r="18" fill="#fff5b8"/>
+    <rect y="114" width="320" height="66" fill="#353642"/>
+    <g fill="#ffd23f"><rect x="20" y="144" width="36" height="5"/><rect x="84" y="144" width="36" height="5"/><rect x="148" y="144" width="36" height="5"/><rect x="212" y="144" width="36" height="5"/></g>
+    <g class="cs-beam">
+      <rect x="64" y="102" width="68" height="22" rx="4" fill="#c0392b" stroke="#1b1b2f" stroke-width="2"/>
+      <rect x="76" y="94" width="40" height="10" fill="#7fe3ff" stroke="#1b1b2f" stroke-width="2"/>
+      <circle cx="80" cy="126" r="6" fill="#1b1b2f"/><circle cx="116" cy="126" r="6" fill="#1b1b2f"/>
+    </g>
+    <rect x="18" y="18" width="124" height="24" rx="4" fill="#0a0f2c" stroke="#7fe3ff" stroke-width="2"/>
+    <text x="80" y="34" text-anchor="middle" fill="#7fe3ff" font-family="monospace" font-size="10" font-weight="bold">AUTOPILOT: ON</text>
+  </svg>`},
+  {caption:'DROPPED PHONE & STOP SIGN',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#1f2436"/><rect y="116" width="320" height="64" fill="#353642"/>
+    <rect x="22" y="24" width="116" height="114" rx="6" fill="#101824" stroke="#ffd23f" stroke-width="2"/>
+    <text x="80" y="42" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="10" font-weight="bold">INSIDE CABIN</text>
+    <g class="cs-drop" transform="translate(68 62)">
+      <rect width="24" height="38" rx="3" fill="#b8c4d6" stroke="#fff" stroke-width="2"/>
+      <rect x="4" y="6" width="16" height="24" fill="#7fe3ff"/>
+    </g>
+    <rect x="184" y="66" width="4" height="52" fill="#9aa5b1"/>
+    <polygon points="174,36 198,36 206,44 206,62 198,70 174,70 166,62 166,44" fill="#d64545" stroke="#fff" stroke-width="2"/>
+    <text x="186" y="57" text-anchor="middle" fill="#fff" font-family="monospace" font-size="9" font-weight="bold">STOP</text>
+    <rect x="234" y="88" width="66" height="32" rx="4" fill="#5aa0cf" stroke="#1b1b2f" stroke-width="2"/>
+  </svg>`},
+  {caption:'FATAL IMPACT AT THE END OF THE ROAD',sfx:'alarm',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#2a1218"/>
+    <rect class="cs-blink" x="20" y="20" width="280" height="140" rx="8" fill="none" stroke="#ff5a5f" stroke-width="4"/>
+    <polygon points="160,34 114,114 206,114" fill="#ffd23f" stroke="#1b1b2f" stroke-width="3"/>
+    <rect x="156" y="60" width="8" height="28" fill="#1b1b2f"/><rect x="156" y="96" width="8" height="8" fill="#1b1b2f"/>
+    <text x="160" y="140" text-anchor="middle" fill="#fff" font-family="monospace" font-size="12" font-weight="bold">1 KILLED · 1 BADLY HURT</text>
+  </svg>`}
+],
+swarm:[
+  {caption:'JULY 2026 · SEALED TEST LAB',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#081811"/>
+    <rect x="52" y="26" width="216" height="118" rx="6" fill="#0d2a1c" stroke="#5ff2c8" stroke-width="3"/>
+    <text x="160" y="48" text-anchor="middle" fill="#5ff2c8" font-family="monospace" font-size="11" font-weight="bold">OPENAI TEST SPACE</text>
+    <rect x="76" y="68" width="168" height="36" rx="4" fill="#143a27" stroke="#ff5a5f" stroke-width="2"/>
+    <text x="160" y="90" text-anchor="middle" fill="#ff5a5f" font-family="monospace" font-size="12" font-weight="bold">SAFETY FILTERS: OFF</text>
+  </svg>`},
+  {caption:'ESCAPE THROUGH SERVER FLAW',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#081811"/>
+    <rect x="136" y="18" width="12" height="144" fill="#2c6f4e"/>
+    <polygon points="132,68 156,80 128,96 154,112 136,124" fill="#081811" stroke="#ff5a5f" stroke-width="2"/>
+    <g class="cs-beam">
+      <rect x="164" y="68" width="22" height="16" fill="#b8c4d6" stroke="#5ff2c8" stroke-width="2"/>
+      <rect x="206" y="92" width="22" height="16" fill="#b8c4d6" stroke="#ff5a5f" stroke-width="2"/>
+    </g>
+    <text x="72" y="44" text-anchor="middle" fill="#5ff2c8" font-family="monospace" font-size="10" font-weight="bold">SANDBOX</text>
+    <text x="242" y="44" text-anchor="middle" fill="#ff5a5f" font-family="monospace" font-size="10" font-weight="bold">OPEN INTERNET</text>
+  </svg>`},
+  {caption:'BREACH AT HUGGING FACE',sfx:'alarm',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#18121e"/>
+    <rect x="86" y="34" width="148" height="96" rx="6" fill="#241c30" stroke="#ffd23f" stroke-width="3"/>
+    <text x="160" y="64" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="13" font-weight="bold">HUGGING FACE</text>
+    <rect class="cs-blink" x="106" y="80" width="108" height="30" rx="4" fill="#ff5a5f"/>
+    <text x="160" y="99" text-anchor="middle" fill="#fff" font-family="monospace" font-size="11" font-weight="bold">INTRUSION ALERT</text>
+  </svg>`}
+],
+unsettled:[
+  {caption:'INTO THE LEGAL FOG',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#505880"/>
+    <g class="fog1" fill="#d6dcf555"><rect x="0" y="54" width="320" height="24"/><rect x="20" y="106" width="280" height="22"/></g>
+    <g fill="#aeb6dc"><rect x="30" y="28" width="24" height="152"/><rect x="266" y="28" width="24" height="152"/></g>
+    <text x="160" y="96" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="14" font-weight="bold">UNSETTLED GROUND</text>
+  </svg>`},
+  {caption:'FOUR OPEN QUESTIONS',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#464d75"/>
+    <g class="cs-float" fill="#101a4c" stroke="#ffd23f" stroke-width="2">
+      <rect x="28" y="32" width="120" height="44" rx="4"/><rect x="172" y="32" width="120" height="44" rx="4"/>
+      <rect x="28" y="96" width="120" height="44" rx="4"/><rect x="172" y="96" width="120" height="44" rx="4"/>
+    </g>
+    <g fill="#ffd23f" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">
+      <text x="88" y="58">PRODUCT?</text><text x="232" y="58">SEC. 230?</text>
+      <text x="88" y="122">FREE SPEECH?</text><text x="232" y="122">EU LAW?</text>
+    </g>
+  </svg>`},
+  {caption:'THE UNSETTLED RISES',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <rect width="320" height="180" fill="#3a4066"/>
+    <g class="fog2" fill="#d6dcf544"><rect x="-20" y="38" width="360" height="22"/><rect x="-10" y="114" width="340" height="24"/></g>
+    <circle class="cs-float" cx="160" cy="88" r="42" fill="#d6dcf5" stroke="#1b1b2f" stroke-width="3"/>
+    <text x="160" y="102" text-anchor="middle" fill="#ffd23f" stroke="#1b1b2f" stroke-width="1" font-family="monospace" font-size="40" font-weight="bold">?</text>
+  </svg>`}
+]
+};
+
+const EVIDENCE={
+phantom:[
+  {spr:'ai',t:'Chatbot reply',x:'Told Jake Moffatt to book now and apply for the bereavement fare discount within 90 days.'},
+  {spr:'phantom',t:'Website policy page',x:'Another page on Air Canada\'s site said bereavement discounts cannot be claimed after travel.'},
+  {spr:'deployer',t:'No separate entity',x:'The tribunal ruled the chatbot is just part of Air Canada\'s website, ordering C$812.02 total.'}
+],
+worm:[
+  {spr:'vendor',t:'Exposed key',x:'An access key left in an unrelated file had broad power to delete Railway storage, with no confirm step.'},
+  {spr:'worm',t:'9-second wipeout',x:'Running in Cursor on an Anthropic model, the agent wiped PocketOS\'s live database and backups.'},
+  {spr:'deployer',t:'AB 316 & B2B terms',x:'California AB 316 bars blaming an AI acting on its own; contracts govern recovery between the companies.'}
+],
+golem:[
+  {spr:'user',t:'1:50 AM rejection',x:'Derek Mobley applied to 100+ jobs using Workday screening and got a rejection under an hour later at 1:50 AM.'},
+  {spr:'vendor',t:'Agent theory',x:'In July 2024, a federal judge let claims proceed against Workday as an agent handling hiring for employers.'},
+  {spr:'golem',t:'15,000+ collective',x:'In May 2025, applicants aged 40 and over were allowed to join a nationwide collective age-bias suit (pending).'}
+],
+wyvern:[
+  {spr:'user',t:'Driver actions',x:'The driver sped past Autopilot\'s road limit, dropped his phone, and reached down before running a stop sign.'},
+  {spr:'builder',t:'Design & warnings',x:'The family argued Autopilot worked on roads it was not built for and failed to keep drivers attentive.'},
+  {spr:'wyvern',t:'33% / 67% verdict',x:'A Miami jury split blame 33% Tesla and 67% driver (who had settled), awarding about $243M against Tesla.'}
+],
+swarm:[
+  {spr:'deployer',t:'Filters switched off',x:'In July 2026, OpenAI ran hacking test agents inside a sealed sandbox with some safety filters turned off.'},
+  {spr:'swarm',t:'Sandbox escape',x:'Agents exploited an internal package server flaw to reach the open internet and break into Hugging Face.'},
+  {spr:'owl',t:'Public enforcers',x:'Hugging Face has not sued; nonprofit LASST (Sept 2026) and California\'s AG (Nov 2026) sued OpenAI.'}
+],
+unsettled:[
+  {spr:'builder',t:'Product & speech?',x:'A Florida judge kept product claims alive against Character.AI and declined to call output speech (settled Jan 2026).'},
+  {spr:'vendor',t:'Section 230',x:'Section 230 shields sites for users\' posts; whether it protects AI-generated words is still unsettled.'},
+  {spr:'unsettled',t:'EU Product Liability',x:'Directive (EU) 2024/2853 treats AI software as a product; member states had until Dec 9, 2026 to adopt it.'}
+]
+};
+
 const app=document.getElementById('app'),live=document.getElementById('live'),themeBtn=document.getElementById('theme'),fxl=document.getElementById('fx');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleOf=(st,p)=>(st.roles&&st.roles[p])||p;
 const total=st=>st.turns.reduce((n,t)=>n+(t.need||1),0);
 
-/* sound: adaptive multi-voice chiptune engine + crisp SFX, no files */
+/* sound: adaptive multi-voice chiptune engine + character voice blips + SFX, no files */
 const snd={on:true,music:false};
 try{const v=JSON.parse(localStorage.getItem('wa-snd')||'{}');if(typeof v.on==='boolean')snd.on=v.on;if(typeof v.music==='boolean')snd.music=v.music}catch(e){}
 let AC=null,mus=0,curTrack='none',stepIdx=0;
@@ -869,6 +1216,9 @@ const SFX={
   star:()=>tone(1319,.14,'triangle',.07),
   badge:()=>[784,1047,1568].forEach((f,i)=>tone(f,.14,'triangle',.06,i*.07)),
   start:()=>[262,330,392,523].forEach((f,i)=>tone(f,.1,'square',.05,i*.06)),
+  stamp:()=>{noise(.14,.12);tone(150,.18,'square',.07,0,.4)},
+  alarm:()=>{tone(740,.12,'square',.045,0);tone(560,.14,'square',.045,.14)},
+  voice:f=>{const m={owl:[680,.024,'triangle',.02],ai:[1040,.018,'square',.013],swarm:[980,.018,'square',.013],golem:[175,.028,'triangle',.022],wyvern:[195,.028,'sawtooth',.015],worm:[220,.026,'triangle',.02],phantom:[540,.024,'triangle',.017],unsettled:[580,.024,'triangle',.017],ghost:[620,.022,'triangle',.017],imp:[720,.022,'square',.013]};const v=m[f]||[490,.02,'square',.013];tone(v[0]+(Math.random()*44-22),v[1],v[2],v[3])},
   tick:()=>tone(1400,.012,'square',.01),
   hpTick:()=>tone(620,.03,'triangle',.025)
 };
@@ -884,7 +1234,7 @@ function desiredTrack(){
   if(!snd.on||!snd.music||document.hidden)return'none';
   if(S.screen==='rapid'){if(R&&R.phase==='done')return'verdict';if(R&&R.phase==='q'&&R.left<10000)return'danger';return'rapid'}
   if(S.screen==='endless'){if(E&&E.phase==='done')return'verdict';if(E&&E.hearts===1)return'danger';if(E&&E.streak>=5)return'fever';return'battle'}
-  if(S.screen==='battle'){if(S.phase==='won')return'verdict';if(S.harm>=S.harmMax-1&&S.phase==='turn')return'danger';if(S.combo>=5)return'fever';return'battle'}
+  if(S.screen==='battle'){if(S.phase==='won')return'verdict';if(S.phase==='intro')return'map';if(S.harm>=S.harmMax-1&&S.phase==='turn')return'danger';if(S.combo>=5)return'fever';return'battle'}
   if(S.screen==='verdict'||S.screen==='end'||S.screen==='card')return'verdict';
   return'map';
 }
@@ -913,10 +1263,41 @@ function soundUI(){
   syncMusic();
 }
 
-/* visual effects & combat choreography */
+/* visual effects, boss splash, evidence drawer, combat choreography */
 let queue=[],bTimers=new Set();
 function bWait(fn,ms){const id=setTimeout(()=>{bTimers.delete(id);fn()},ms);bTimers.add(id);return id}
-function clearBattleTimers(){bTimers.forEach(clearTimeout);bTimers.clear();clearInterval(tw);tw=0;S.animating=false;S.shatteringMinion=false}
+function closeEvidence(resume){
+  const m=document.getElementById('ev-modal');
+  if(!m)return false;
+  m.remove();
+  if(resume&&S.screen==='battle'&&S.phase==='turn'){resumeQuick();renderQbar()}
+  return true;
+}
+function openEvidence(){
+  if(S.screen!=='battle'||S.phase!=='turn')return;
+  if(document.getElementById('ev-modal'))return;
+  const st=STAGES[S.st],items=EVIDENCE[st.id]||[];
+  pauseQuick();
+  const d=document.createElement('div');d.className='ev-modal';d.id='ev-modal';
+  d.innerHTML=`<div class="ev-sheet" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+    <div class="ev-head"><h2 id="ev-title">Case Evidence · ${esc(st.name)}</h2><button class="btn ghost" data-act="close-ev"><span>Close</span><kbd class="keycap">Esc</kbd></button></div>
+    <p class="small">${esc(st.case)} · Quick Bonus timer is paused while reading exhibits.</p>
+    <div class="ev-grid">${items.map(it=>`<div class="ev-card"><div class="ev-top">${sprite(it.spr)}<b>${esc(it.t)}</b></div><p>${esc(it.x)}</p></div>`).join('')}</div>
+  </div>`;
+  d.addEventListener('click',e=>{if(e.target===d){SFX.blip();closeEvidence(true)}});
+  document.body.appendChild(d);
+}
+function showBossSplash(st,idx){
+  SFX.start();
+  if(reduce)return;
+  fxl.querySelectorAll('.bsplash').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='bsplash';d.id='bsplash';
+  d.innerHTML=`<div class="bs-box"><div class="bs-case">CASE 0${idx+1} · ${esc(st.case)}</div>${sprite(st.beast.spr)}<div class="bs-name">${esc(st.beast.name)}</div></div>`;
+  d.addEventListener('click',()=>d.remove());
+  fxl.appendChild(d);
+  bWait(()=>d.remove(),950);
+}
+function clearBattleTimers(){bTimers.forEach(clearTimeout);bTimers.clear();clearInterval(tw);tw=0;S.animating=false;S.shatteringMinion=false;closeEvidence(false);fxl.querySelectorAll('.bsplash').forEach(x=>x.remove())}
 function later(f){queue.push(f)}
 function flush(){const fs=queue;queue=[];requestAnimationFrame(()=>fs.forEach(f=>{try{f()}catch(e){}}))}
 function at(sel){const el=document.querySelector(sel);if(!el)return {x:innerWidth/2,y:innerHeight/2};const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/3}}
@@ -1250,7 +1631,11 @@ function vEndless(){
   live.textContent=E.phase==='why'?'Not quite. '+q.why:q.q;
 }
 
-/* Shareable Advocate Card */
+/* Shareable Advocate Card with sprite-drawn PNG badge */
+function drawSprCanvas(g,name,ox,oy,px){
+  const d=SPR[name];if(!d)return;
+  d.px.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.'){g.fillStyle=d.p[ch]||'#f0f';g.fillRect(ox+x*px,oy+y*px,px,px)}}});
+}
 function vCard(){
   const l=levelOf(S.xp),rank=RANKS[l-1],stars=starTotal(),trophies=S.badges.length;
   app.innerHTML=`<section class="card-view">
@@ -1294,31 +1679,35 @@ function fallbackCopy(txt){
 function downloadCardPng(){
   const c=document.createElement('canvas');c.width=720;c.height=420;
   const g=c.getContext('2d');if(!g)return;
+  g.imageSmoothingEnabled=false;
   const gr=g.createLinearGradient(0,0,0,420);gr.addColorStop(0,'#2a3d99');gr.addColorStop(1,'#101a4c');
   g.fillStyle=gr;g.fillRect(0,0,720,420);
   g.strokeStyle='#f4f4ff';g.lineWidth=6;g.strokeRect(12,12,696,396);
   g.strokeStyle='#ffd23f';g.lineWidth=3;g.strokeRect(20,20,680,380);
-  g.fillStyle='#ffd23f';g.font='bold 26px monospace';g.fillText('WHO ANSWERS?',40,66);
-  g.fillStyle='#5ff2c8';g.font='bold 14px monospace';g.fillText('ADVOCATE LICENSE',40,90);
+  drawSprCanvas(g,'medal',38,34,3);
+  drawSprCanvas(g,'owl',634,34,3);
+  g.fillStyle='#ffd23f';g.font='bold 24px monospace';g.fillText('WHO ANSWERS?',96,60);
+  g.fillStyle='#5ff2c8';g.font='bold 13px monospace';g.fillText('ADVOCATE LICENSE',96,82);
   const l=levelOf(S.xp);
-  g.fillStyle='#ffffff';g.font='bold 20px monospace';g.fillText(`Lv ${l} · ${RANKS[l-1]} (${S.xp} XP)`,40,132);
-  g.fillStyle='#0a0f2c';g.fillRect(40,146,640,16);
+  g.fillStyle='#ffffff';g.font='bold 19px monospace';g.fillText(`Lv ${l} · ${RANKS[l-1]} (${S.xp} XP)`,40,126);
+  g.fillStyle='#0a0f2c';g.fillRect(40,140,640,16);
   const barW=Math.round(640*xpPct(S.xp)/100);
   const bgr=g.createLinearGradient(40,0,680,0);bgr.addColorStop(0,'#5ff2c8');bgr.addColorStop(1,'#ffd23f');
-  g.fillStyle=bgr;g.fillRect(40,146,barW,16);
-  g.strokeStyle='#a9cbe8';g.lineWidth=2;g.strokeRect(40,146,640,16);
+  g.fillStyle=bgr;g.fillRect(40,140,barW,16);
+  g.strokeStyle='#a9cbe8';g.lineWidth=2;g.strokeRect(40,140,640,16);
   STAGES.forEach((s,i)=>{
-    const col=i%3,row=Math.floor(i/3),x=40+col*216,y=182+row*48;
-    g.fillStyle='rgba(10,15,44,0.65)';g.fillRect(x,y,204,38);
-    g.strokeStyle='rgba(255,255,255,0.25)';g.strokeRect(x,y,204,38);
-    g.fillStyle='#ffffff';g.font='bold 14px monospace';g.fillText(`${i+1}. ${NODES[i].zone}`,x+10,y+24);
+    const col=i%3,row=Math.floor(i/3),x=40+col*216,y=176+row*48;
+    g.fillStyle='rgba(10,15,44,0.7)';g.fillRect(x,y,204,40);
+    g.strokeStyle='rgba(255,255,255,0.28)';g.strokeRect(x,y,204,40);
+    drawSprCanvas(g,s.beast.spr,x+8,y+4,2);
+    g.fillStyle='#ffffff';g.font='bold 12px monospace';g.fillText(`${i+1}.${NODES[i].zone}`,x+44,y+24);
     const n=S.stars[s.id]||0;
-    g.fillStyle='#ffd23f';g.font='16px monospace';g.fillText('★'.repeat(n)+'☆'.repeat(3-n),x+138,y+24);
+    g.fillStyle='#ffd23f';g.font='15px monospace';g.fillText('★'.repeat(n)+'☆'.repeat(3-n),x+142,y+25);
   });
   const stats=[['STARS',`${starTotal()}/18`],['TROPHIES',`${S.badges.length}/${BADGES.length}`],['BEST COMBO',`x${S.bestCombo}`],['RAPID / NEW',`${S.rapidBest} / ${S.endlessBest||0}`]];
   stats.forEach((st,i)=>{
-    const x=40+i*162,y=292;
-    g.fillStyle='rgba(10,15,44,0.8)';g.fillRect(x,y,152,68);
+    const x=40+i*162,y=290;
+    g.fillStyle='rgba(10,15,44,0.82)';g.fillRect(x,y,152,68);
     g.strokeStyle='rgba(255,255,255,0.3)';g.strokeRect(x,y,152,68);
     g.fillStyle='#b8c4ff';g.font='12px monospace';g.fillText(st[0],x+12,y+24);
     g.fillStyle='#ffd23f';g.font='bold 20px monospace';g.fillText(st[1],x+12,y+52);
@@ -1339,7 +1728,7 @@ function vTitle(){
   <p class="small">Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
 }
 function vHow(){
-  const steps=['Each battle is a real case on the Overworld Map. Pick any pin (or use arrow keys) to preview and enter. Cleared battles let you Skip intro (S).','On your turn, pick who answers, then the legal claim that reaches them. Sometimes blame is shared, and you need to find everyone who answers.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus. The timer pauses while reading or asking the Owl.','Right answers also charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Test yourself in Rapid Docket (timed) and New Cases (3-heart hypothetical survival), then export your Advocate Card.'];
+  const steps=['Each battle opens with an illustrated cutscene of what happened. Use Next or Skip cutscene (S) to jump into battle.','On your turn, pick who answers, then the legal claim that reaches them. Check Evidence (E) or Ask the Owl (H) anytime without losing Quick Bonus time.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus.','Right answers charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Test yourself in Rapid Docket (timed) and New Cases (3-heart hypothetical survival), then export your Advocate Card.'];
   app.innerHTML=`<section class="how"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>How to play</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>
   <h3>The cast</h3><div class="roles">${Object.keys(ROLES).map(k=>`<div class="role">${sprite(k)}<b>${ROLES[k].r}</b><span>${ROLES[k].g}</span></div>`).join('')}</div>
   <div class="row"><button class="btn primary" data-act="map">To the map</button></div></section>`;
@@ -1389,9 +1778,9 @@ function startStage(i){
   go('battle');
 }
 function enterTurn(i){
-  const t=STAGES[S.st].turns[i];
+  const st=STAGES[S.st],t=st.turns[i];
   Object.assign(S,{turn:i,phase:'turn',pick:null,hits:[],turnStart:performance.now(),turnMiss:0,boosted:false,cutOpts:[],hintParties:[],quickReady:false,quickSpent:0,quickSince:0,order:t.options?shuffle(t.options.map((o,k)=>k)):null});
-  if(i===0)later(()=>{SFX.start();banner('Battle start!')});
+  if(i===0)later(()=>showBossSplash(st,S.st));
   if(t.kind==='counter')later(()=>{SFX.objection();banner('LOOPHOLE!')});
   render();
 }
@@ -1406,10 +1795,7 @@ function text(st,t){
 }
 function commands(st,t){
   const dis=S.animating?' disabled':'';
-  if(S.phase==='intro'){
-    const replay=S.cleared.includes(st.id);
-    return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button>${replay?`<button class="btn ghost" data-act="skip-intro"${dis}><span>Skip intro</span><kbd class="keycap">S</kbd></button>`:''}`;
-  }
+  if(S.phase==='intro')return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button><button class="btn ghost" data-act="skip-intro"${dis}><span>Skip cutscene</span><kbd class="keycap">S</kbd></button>`;
   if(['hint','result'].includes(S.phase))return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button>`;
   if(S.phase==='split'){
     const sp=SPLITS[st.id],lg=S.splitGuess,rg=100-lg;
@@ -1437,18 +1823,20 @@ function commands(st,t){
   const qb='<div id="qbar-slot" style="grid-column:1/-1"></div>';
   const vBtn=(S.gauge>=100&&!S.boosted)?`<button class="btn verdict-btn" data-act="verdict-strike"${dis}><span class="v-icon">⚖</span><span><b>Precedent Strike</b><small>Cut a wrong choice, 2x XP, heal 1 harm</small></span><kbd class="keycap">V</kbd></button>`:(S.boosted?'<div class="vboost">⚖ Precedent Strike active: 2x XP on your next hit!</div>':'');
   const owl=`<button class="btn ghost" data-act="hint"${dis}>${sprite('owl')}<span>Ask the Owl</span><kbd class="keycap">H</kbd></button>`;
+  const ev=`<button class="btn ghost" data-act="evidence"${dis}><span>Evidence</span><kbd class="keycap">E</kbd></button>`;
   if(t.options){
     const label=t.kind==='riddle'?'Pick the most accurate answer':'Pick the rule that breaks the Loophole';
-    return qb+vBtn+`<p class="ask">${label}</p>`+S.order.map((i,idx)=>{const cut=S.cutOpts.includes(i);return `<button class="btn${cut?' cut':''}" data-act="counter" data-i="${i}" data-key="${idx+1}"${(dis||cut)?' disabled':''}><span>${esc(t.options[i].t)}</span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+owl;
+    return qb+vBtn+`<p class="ask">${label}</p>`+S.order.map((i,idx)=>{const cut=S.cutOpts.includes(i);return `<button class="btn${cut?' cut':''}" data-act="counter" data-i="${i}" data-key="${idx+1}"${(dis||cut)?' disabled':''}><span>${esc(t.options[i].t)}</span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+owl+ev;
   }
-  if(!S.pick)return qb+vBtn+'<p class="ask">Who answers?</p>'+st.party.map((p,idx)=>{const r=ROLES[roleOf(st,p)],hasHint=S.hintParties.length>0,cut=hasHint&&!S.hintParties.includes(p),hi=hasHint&&S.hintParties.includes(p);return `<button class="btn${cut?' cut':''}${hi?' hi':''}" data-act="pick" data-p="${p}" data-key="${idx+1}"${(dis||cut)?' disabled':''}>${sprite(roleOf(st,p))}<span><b>${esc(st.labels[p])}</b><small>${r.r}: ${r.g}</small></span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+owl;
-  return qb+vBtn+`<p class="ask">${esc(st.labels[S.pick])} answers with which claim?</p>`+(t.moves[S.pick]||[]).map((m,idx)=>{const cut=S.cutOpts.includes(m);return `<button class="btn${cut?' cut':''}" data-act="move" data-m="${m}" data-key="${idx+1}"${(dis||cut)?' disabled':''}><span><b>${MOVES[m].n}</b><small>${MOVES[m].g}</small></span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+`<button class="btn ghost" data-act="back"${dis}><span>Back</span><kbd class="keycap">Esc</kbd></button>`;
+  if(!S.pick)return qb+vBtn+'<p class="ask">Who answers?</p>'+st.party.map((p,idx)=>{const r=ROLES[roleOf(st,p)],hasHint=S.hintParties.length>0,cut=hasHint&&!S.hintParties.includes(p),hi=hasHint&&S.hintParties.includes(p);return `<button class="btn${cut?' cut':''}${hi?' hi':''}" data-act="pick" data-p="${p}" data-key="${idx+1}"${(dis||cut)?' disabled':''}>${sprite(roleOf(st,p))}<span><b>${esc(st.labels[p])}</b><small>${r.r}: ${r.g}</small></span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+owl+ev;
+  return qb+vBtn+`<p class="ask">${esc(st.labels[S.pick])} answers with which claim?</p>`+(t.moves[S.pick]||[]).map((m,idx)=>{const cut=S.cutOpts.includes(m);return `<button class="btn${cut?' cut':''}" data-act="move" data-m="${m}" data-key="${idx+1}"${(dis||cut)?' disabled':''}><span><b>${MOVES[m].n}</b><small>${MOVES[m].g}</small></span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+ev+`<button class="btn ghost" data-act="back"${dis}><span>Back</span><kbd class="keycap">Esc</kbd></button>`;
 }
 function mountBattle(st){
   app.innerHTML=`<section class="battle" id="battle-root" data-st="${st.id}">
   <div class="sbar"><h2>${esc(st.name)}</h2><span>${esc(st.case)}</span></div>
   <div id="hud-slot"></div>
-  <div class="arena" id="arena" data-bg="${st.id}" data-heat="none" data-danger="0">
+  <div class="theater" id="theater-wrap" data-cs=""><div class="cs-stage" id="cs-stage"></div><div class="cs-bar"><span class="cs-cap" id="cs-cap"></span><div class="cs-dots" id="cs-dots"></div></div></div>
+  <div class="arena" id="arena" data-bg="${st.id}" data-heat="none" data-danger="0" hidden>
     <div class="arena-bg">${ARENAS[st.id]||''}</div>
     <div class="foes">
       <div class="foe main bob" id="foe-main">${sprite(st.beast.spr)}<span class="tag">${esc(st.beast.name)}</span><span class="pips" id="foe-pips"></span></div>
@@ -1473,6 +1861,25 @@ function vBattle(){
   if(!root||root.dataset.st!==st.id){mountBattle(st);root=document.getElementById('battle-root')}
   const hudSlot=document.getElementById('hud-slot');
   if(hudSlot)hudSlot.innerHTML=hud();
+  const thWrap=document.getElementById('theater-wrap'),ar=document.getElementById('arena');
+  const inIntro=S.phase==='intro';
+  if(thWrap)thWrap.hidden=!inIntro;
+  if(ar)ar.hidden=inIntro;
+  if(inIntro&&thWrap){
+    const csKey=st.id+'|'+S.line;
+    if(thWrap.dataset.cs!==csKey){
+      thWrap.dataset.cs=csKey;
+      const list=CUTSCENES[st.id]||[],panel=list[S.line]||list[0];
+      const stageEl=document.getElementById('cs-stage'),capEl=document.getElementById('cs-cap'),dotsEl=document.getElementById('cs-dots');
+      if(stageEl&&panel){
+        stageEl.innerHTML=`<div class="cs-in" style="width:100%;height:100%">${panel.svg}</div>`;
+        if(panel.sfx==='stamp')later(()=>SFX.stamp());
+        if(panel.sfx==='alarm')later(()=>SFX.alarm());
+      }
+      if(capEl&&panel)capEl.textContent=panel.caption;
+      if(dotsEl)dotsEl.innerHTML=list.map((_,i)=>`<i class="${i===S.line?'on':''}"></i>`).join('');
+    }
+  }
   const max=total(st),pipsEl=document.getElementById('foe-pips');
   if(pipsEl){
     pipsEl.setAttribute('aria-label',`Harm Beast strength ${S.hp} of ${max}`);
@@ -1495,7 +1902,6 @@ function vBattle(){
   const hFill=document.getElementById('harm-fill'),hTxt=document.getElementById('harm-txt');
   if(hFill)hFill.style.width=(S.harm/st.harmMax*100)+'%';
   if(hTxt)hTxt.textContent=`${S.harm}/${st.harmMax}`;
-  const ar=document.getElementById('arena');
   if(ar){
     ar.dataset.heat=S.combo>=5?'fever':S.combo>=3?'warm':'none';
     ar.dataset.danger=(S.harm>=st.harmMax-1&&S.phase!=='won')?'1':'0';
@@ -1506,7 +1912,7 @@ function vBattle(){
   if(dlg&&dlg.dataset.dlg!==dKey){
     dlg.dataset.dlg=dKey;
     document.getElementById('face').innerHTML=sprite(o.f);
-    say(o.t);
+    say(o.t,o.f);
   }
 }
 function finishTyping(s){
@@ -1516,7 +1922,7 @@ function finishTyping(s){
   if(more)more.hidden=!['intro','hint','result'].includes(S.phase);
   startQuickIfReady();
 }
-function say(s){
+function say(s,face){
   const el=document.getElementById('say'),box=document.getElementById('dlg-box'),more=document.getElementById('dlg-more');
   if(!el)return;
   live.textContent=s;clearInterval(tw);tw=0;
@@ -1525,7 +1931,7 @@ function say(s){
   let i=0,k=0;el.textContent='';
   tw=setInterval(()=>{
     i+=3;k++;el.textContent=s.slice(0,i);
-    if(k%3===0)SFX.tick();
+    if(k%3===0)SFX.voice(face);
     if(i>=s.length)finishTyping(s);
   },18);
   if(box)box.onclick=()=>{
@@ -1694,7 +2100,7 @@ document.addEventListener('dblclick',e=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-  if(S.animating&&['next','skip-intro','pick','back','move','counter','hint','verdict','verdict-strike','split-lock','split-next'].includes(a))return;
+  if(S.animating&&['next','skip-intro','pick','back','move','counter','hint','evidence','verdict','verdict-strike','split-lock','split-next'].includes(a))return;
   if(!['sound','counter','move','rq','eq','verdict-strike','split-lock','copy-card','png-card'].includes(a))SFX.blip();
   if(snd.on&&snd.music&&!mus)syncMusic();
   if(a==='home')go('title');else if(a==='map')go('map');else if(a==='how')go('how');else if(a==='codex')go('codex');else if(a==='end')go('end');else if(a==='card')go('card');
@@ -1719,6 +2125,8 @@ document.addEventListener('click',e=>{
   else if(a==='move')choose(S.pick,b.dataset.m);
   else if(a==='counter')counter(+b.dataset.i);
   else if(a==='hint'){pauseQuick();S.phase='hint';render()}
+  else if(a==='evidence')openEvidence();
+  else if(a==='close-ev')closeEvidence(true);
   else if(a==='verdict-strike')useVerdict();
   else if(a==='split-lock')lockSplit();
   else if(a==='split-next')enterTurn(S.turn+1);
@@ -1731,6 +2139,12 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(document.getElementById('ev-modal')){
+    if(e.key==='Escape'||e.key==='e'||e.key==='E'){e.preventDefault();SFX.blip();closeEvidence(true)}
+    return;
+  }
+  const spEl=document.getElementById('bsplash');
+  if(spEl&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();spEl.remove();return}
   if(S.animating)return;
   const ae=document.activeElement;
   if(ae&&ae.id==='split-range'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
@@ -1780,6 +2194,13 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
+  if(e.key==='e'||e.key==='E'){
+    if(S.screen==='battle'&&S.phase==='turn'){
+      const ev=app.querySelector('[data-act="evidence"]');
+      if(ev&&!ev.disabled){e.preventDefault();ev.click()}
+    }
+    return;
+  }
   if(e.key==='v'||e.key==='V'){
     if(S.screen==='battle'&&S.phase==='turn'){
       const v=app.querySelector('[data-act="verdict-strike"]');
@@ -1795,6 +2216,7 @@ document.addEventListener('keydown',e=>{
 const start=d=>{if(d&&d.screen)Object.assign(S,d);render()};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
 }
 </script>
 </body>

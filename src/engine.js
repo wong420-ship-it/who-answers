@@ -1,0 +1,1047 @@
+const app=document.getElementById('app'),live=document.getElementById('live'),themeBtn=document.getElementById('theme'),fxl=document.getElementById('fx');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roleOf=(st,p)=>(st.roles&&st.roles[p])||p;
+const total=st=>st.turns.reduce((n,t)=>n+(t.need||1),0);
+
+/* sound: adaptive multi-voice chiptune engine + character voice blips + SFX, no files */
+const snd={on:true,music:false};
+try{const v=JSON.parse(localStorage.getItem('wa-snd')||'{}');if(typeof v.on==='boolean')snd.on=v.on;if(typeof v.music==='boolean')snd.music=v.music}catch(e){}
+let AC=null,mus=0,curTrack='none',stepIdx=0;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type,v,t0,slide,force){
+  const a=(snd.on||force)?ac():null;if(!a||!f)return;
+  const t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();
+  o.type=type||'square';o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);
+  const peak=v||.055;
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.linearRampToValueAtTime(peak,t+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03);
+}
+function noise(d,v,t0,force){
+  const a=(snd.on||force)?ac():null;if(!a)return;
+  const t=a.currentTime+(t0||0),n=Math.max(1,Math.floor(a.sampleRate*d)),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+  for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource(),g=a.createGain();
+  s.buffer=b;g.gain.setValueAtTime(v||.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(g);g.connect(a.destination);s.start(t);
+}
+const SFX={
+  blip:()=>tone(880,.05,'square',.035),
+  whoosh:()=>{noise(.09,.04);tone(420,.11,'triangle',.04,0,1.7)},
+  hit:()=>{noise(.12,.09);tone(520,.2,'square',.06,0,.35)},
+  crit:()=>{noise(.16,.11);[660,990,1320].forEach((f,i)=>tone(f,.12,'square',.055,i*.045))},
+  objection:()=>{[440,554,659,880].forEach((f,i)=>tone(f,.09,'square',.055,i*.035))},
+  shatter:()=>{noise(.22,.06);[1568,1319,1047,1760].forEach((f,i)=>tone(f,.1,'triangle',.05,i*.045))},
+  fever:()=>{[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.1,'square',.05,i*.045))},
+  gauge:()=>{[587,784,988,1175].forEach((f,i)=>tone(f,.11,'triangle',.06,i*.05))},
+  break:()=>{noise(.14,.08);tone(360,.28,'sawtooth',.06,0,.28)},
+  miss:()=>tone(240,.32,'sawtooth',.06,0,.45),
+  clank:()=>{tone(300,.16,'square',.05);tone(318,.16,'square',.05);noise(.05,.05)},
+  win:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.17,'square',.055,i*.11)),
+  level:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.15,'square',.055,i*.08)),
+  star:()=>tone(1319,.14,'triangle',.07),
+  badge:()=>[784,1047,1568].forEach((f,i)=>tone(f,.14,'triangle',.06,i*.07)),
+  start:()=>[262,330,392,523].forEach((f,i)=>tone(f,.1,'square',.05,i*.06)),
+  stamp:()=>{noise(.14,.12);tone(150,.18,'square',.07,0,.4)},
+  alarm:()=>{tone(740,.12,'square',.045,0);tone(560,.14,'square',.045,.14)},
+  voice:f=>{const m={owl:[680,.024,'triangle',.02],ai:[1040,.018,'square',.013],swarm:[980,.018,'square',.013],golem:[175,.028,'triangle',.022],wyvern:[195,.028,'sawtooth',.015],worm:[220,.026,'triangle',.02],phantom:[540,.024,'triangle',.017],unsettled:[580,.024,'triangle',.017],ghost:[620,.022,'triangle',.017],imp:[720,.022,'square',.013]};const v=m[f]||[490,.02,'square',.013];tone(v[0]+(Math.random()*44-22),v[1],v[2],v[3])},
+  tick:()=>tone(1400,.012,'square',.01),
+  hpTick:()=>tone(620,.03,'triangle',.025)
+};
+const TRACKS={
+  map:{ms:135,lead:[523,0,659,0,784,0,659,523,587,0,698,0,880,0,698,587,523,659,784,1047,988,784,659,587,523,0,392,0,523,0,0,0],bass:[131,131,196,196,147,147,98,98],arp:null,hat:0},
+  battle:{ms:112,lead:[330,0,392,440,494,0,440,392,330,0,294,330,392,0,330,0,440,0,523,587,659,0,587,523,494,440,392,440,330,0,0,0],bass:[110,110,165,165,98,98,147,147],arp:null,hat:1},
+  fever:{ms:98,lead:[523,659,784,0,880,784,659,523,587,698,880,0,1047,880,784,698,659,784,1047,0,1175,1047,880,784,659,587,523,659,784,880,1047,0],bass:[131,131,196,196,147,147,220,220],arp:[1047,1319,1568,1319],hat:2},
+  danger:{ms:92,lead:[440,0,523,440,587,0,523,494,440,0,659,0,587,523,494,440],bass:[110,220,110,220],arp:[880,1047,1319,1047],hat:2},
+  rapid:{ms:98,lead:[659,0,784,0,880,0,784,659,587,0,698,0,784,0,659,587],bass:[165,165,147,147],arp:null,hat:2},
+  verdict:{ms:135,lead:[523,659,784,0,1047,0,784,659,587,698,880,0,784,659,523,0],bass:[131,196,147,196],arp:null,hat:0}
+};
+function desiredTrack(){
+  if(!snd.on||!snd.music||document.hidden)return'none';
+  if(S.screen==='rapid'){if(R&&R.phase==='done')return'verdict';if(R&&R.phase==='q'&&R.left<10000)return'danger';return'rapid'}
+  if(S.screen==='endless'){if(E&&E.phase==='done')return'verdict';if(E&&E.hearts===1)return'danger';if(E&&E.streak>=5)return'fever';return'battle'}
+  if(S.screen==='battle'){if(S.phase==='won')return'verdict';if(S.phase==='intro')return'map';if(S.harm>=S.harmMax-1&&S.phase==='turn')return'danger';if(S.combo>=5)return'fever';return'battle'}
+  if(S.screen==='verdict'||S.screen==='end'||S.screen==='card')return'verdict';
+  return'map';
+}
+function syncMusic(){
+  const want=desiredTrack();
+  if(want===curTrack)return;
+  clearInterval(mus);mus=0;curTrack=want;
+  if(want==='none')return;
+  const tr=TRACKS[want];stepIdx=0;
+  mus=setInterval(()=>{
+    if(!snd.on||!snd.music||document.hidden)return;
+    const f=tr.lead[stepIdx%tr.lead.length];
+    if(f)tone(f,.12,'square',.018,0,0,true);
+    if(stepIdx%4===0)tone(tr.bass[(stepIdx>>2)%tr.bass.length],.26,'triangle',.038,0,0,true);
+    if(tr.arp&&stepIdx%2===1)tone(tr.arp[(stepIdx>>1)%tr.arp.length],.07,'triangle',.016,0,0,true);
+    if(tr.hat===1&&stepIdx%4===2)noise(.03,.015,0,true);
+    if(tr.hat===2&&stepIdx%2===1)noise(.03,.02,0,true);
+    stepIdx++;
+  },tr.ms);
+}
+document.addEventListener('visibilitychange',syncMusic);
+function soundUI(){
+  const a=document.getElementById('snd'),l=!snd.on?'Muted':snd.music?'Music on':'Sound on';
+  a.textContent=l;a.setAttribute('aria-label',l+'. Press M or click to switch between sound, sound with music, and muted.');
+  try{localStorage.setItem('wa-snd',JSON.stringify(snd))}catch(e){}
+  syncMusic();
+}
+
+/* visual effects, boss splash, evidence drawer, combat choreography */
+let queue=[],bTimers=new Set();
+function bWait(fn,ms){const id=setTimeout(()=>{bTimers.delete(id);fn()},ms);bTimers.add(id);return id}
+function closeEvidence(resume){
+  const m=document.getElementById('ev-modal');
+  if(!m)return false;
+  m.remove();
+  if(resume&&S.screen==='battle'&&S.phase==='turn'){resumeQuick();renderQbar()}
+  return true;
+}
+function openEvidence(){
+  if(S.screen!=='battle'||S.phase!=='turn')return;
+  if(document.getElementById('ev-modal'))return;
+  const st=STAGES[S.st],items=EVIDENCE[st.id]||[];
+  pauseQuick();
+  const d=document.createElement('div');d.className='ev-modal';d.id='ev-modal';
+  d.innerHTML=`<div class="ev-sheet" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+    <div class="ev-head"><h2 id="ev-title">Case Evidence · ${esc(st.name)}</h2><button class="btn ghost" data-act="close-ev"><span>Close</span><kbd class="keycap">Esc</kbd></button></div>
+    <p class="small">${esc(st.case)} · Quick Bonus timer is paused while reading exhibits.</p>
+    <div class="ev-grid">${items.map(it=>`<div class="ev-card"><div class="ev-top">${sprite(it.spr)}<b>${esc(it.t)}</b></div><p>${esc(it.x)}</p></div>`).join('')}</div>
+  </div>`;
+  d.addEventListener('click',e=>{if(e.target===d){SFX.blip();closeEvidence(true)}});
+  document.body.appendChild(d);
+}
+function showBossSplash(st,idx){
+  SFX.start();
+  if(reduce)return;
+  fxl.querySelectorAll('.bsplash').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='bsplash';d.id='bsplash';
+  d.innerHTML=`<div class="bs-box"><div class="bs-case">CASE 0${idx+1} · ${esc(st.case)}</div>${sprite(st.beast.spr)}<div class="bs-name">${esc(st.beast.name)}</div></div>`;
+  d.addEventListener('click',()=>d.remove());
+  fxl.appendChild(d);
+  bWait(()=>d.remove(),950);
+}
+function clearBattleTimers(){bTimers.forEach(clearTimeout);bTimers.clear();clearInterval(tw);tw=0;S.animating=false;S.shatteringMinion=false;closeEvidence(false);fxl.querySelectorAll('.bsplash').forEach(x=>x.remove())}
+function later(f){queue.push(f)}
+function flush(){const fs=queue;queue=[];requestAnimationFrame(()=>fs.forEach(f=>{try{f()}catch(e){}}))}
+function at(sel){const el=document.querySelector(sel);if(!el)return {x:innerWidth/2,y:innerHeight/2};const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/3}}
+function floatText(txt,cls,sel,dy){const p=at(sel),d=document.createElement('div');d.className='float '+cls;d.textContent=txt;d.style.left=p.x+'px';d.style.top=(p.y+(dy||0))+'px';fxl.appendChild(d);setTimeout(()=>d.remove(),1150)}
+function burst(sel,colors,count){if(reduce)return;const p=at(sel),n=count||18;for(let i=0;i<n;i++){const s=document.createElement('i'),a=Math.random()*Math.PI*2,r=40+Math.random()*75;s.className='spark';s.style.left=p.x+'px';s.style.top=p.y+'px';s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');s.style.background=colors[i%colors.length];fxl.appendChild(s);setTimeout(()=>s.remove(),750)}}
+function shake(hard){if(reduce)return;const a=document.querySelector('.arena');if(a){const cls=hard?'shake-hard':'shake';a.classList.remove('shake','shake-hard');void a.offsetWidth;a.classList.add(cls)}}
+function flash(c){if(reduce)return;fxl.querySelectorAll('.flash').forEach(x=>x.remove());const d=document.createElement('div');d.className='flash';d.style.background=c;fxl.appendChild(d);setTimeout(()=>d.remove(),360)}
+function confetti(n){if(reduce||fxl.querySelectorAll('.conf').length>120)return;const cs=['#ffd23f','#ff5a5f','#5ff2c8','#7fe3ff','#e86a92','#ffffff'];for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDelay=(Math.random()*.6)+'s';c.style.setProperty('--r',(Math.random()*720-360)+'deg');fxl.appendChild(c);setTimeout(()=>c.remove(),2800)}}
+function banner(t){fxl.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='float banner';d.textContent=t;d.style.left='50%';d.style.top='26%';fxl.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function toast(b){SFX.badge();let box=fxl.querySelector('.toasts');if(!box){box=document.createElement('div');box.className='toasts';fxl.appendChild(box)}const d=document.createElement('div');d.className='toast win';d.innerHTML=`${sprite('medal')}<span><b>Trophy unlocked</b>${esc(b.t)}: ${esc(b.x)}</span>`;while(box.children.length>=3)box.firstChild.remove();box.appendChild(d);live.textContent='Trophy unlocked: '+b.t;setTimeout(()=>d.remove(),3400)}
+function levelUp(l){SFX.level();confetti(45);fxl.querySelectorAll('.lvl').forEach(x=>x.remove());const d=document.createElement('div');d.className='lvl';d.innerHTML=`<div class="rays"></div><div class="win lvbox"><b>Level up!</b><span>Lv ${l} · ${RANKS[l-1]}</span><small>Tap to continue</small></div>`;d.addEventListener('click',()=>d.remove());fxl.appendChild(d);live.textContent=`Level up! You are now level ${l}, ${RANKS[l-1]}.`;setTimeout(()=>d.remove(),2600)}
+
+function arenaCenter(el,ar){
+  const r=el.getBoundingClientRect(),a=ar.getBoundingClientRect();
+  return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2};
+}
+function spawnProj(ar,af,from,to,color,gavel){
+  const d=document.createElement('div');d.className='proj';
+  d.style.left=from.x+'px';d.style.top=from.y+'px';
+  d.innerHTML=gavel?`<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="8" height="5" fill="${color}" stroke="#1b1b2f"/><rect x="5" y="7" width="2" height="7" fill="#d9c49a" stroke="#1b1b2f"/></svg>`:`<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,1 15,8 8,15 1,8" fill="${color}" stroke="#1b1b2f"/></svg>`;
+  af.appendChild(d);
+  requestAnimationFrame(()=>{d.style.left=to.x+'px';d.style.top=to.y+'px';d.style.transform='rotate(180deg) scale(1.2)'});
+  bWait(()=>d.remove(),220);
+}
+function spawnSlash(af,pt,color){
+  const d=document.createElement('div');d.className='slash';d.style.left=pt.x+'px';d.style.top=pt.y+'px';
+  d.innerHTML=`<svg viewBox="0 0 32 32"><path d="M4 6 L28 26 M26 4 L6 28" stroke="${color}" stroke-width="4" stroke-linecap="square"/></svg>`;
+  af.appendChild(d);
+  bWait(()=>d.remove(),340);
+}
+function playAttack(cfg){
+  const ar=document.getElementById('arena'),af=document.getElementById('arena-fx');
+  if(!ar||!af||reduce){
+    if(cfg.kind==='shatter'){S.shatteringMinion=false}
+    if(cfg.feverNow){banner('FEVER MODE!');SFX.fever()}
+    if(cfg.gaugeFull){SFX.gauge()}
+    if(cfg.onImpact)cfg.onImpact();
+    return;
+  }
+  S.animating=true;
+  if(cfg.kind==='shatter')S.shatteringMinion=true;
+  const foeMain=document.getElementById('foe-main');
+  const foeMin=document.getElementById('foe-minion');
+  const victim=document.getElementById('victim-bar');
+  const mem=cfg.p?ar.querySelector(`.mem[data-p="${cfg.p}"]`):ar.querySelector('.mem');
+  if(cfg.kind==='hit'||cfg.kind==='shatter'){
+    const tgt=(cfg.kind==='shatter'&&foeMin)?foeMin:foeMain;
+    if(mem){mem.classList.remove('lunge');void mem.offsetWidth;mem.classList.add('lunge')}
+    SFX.whoosh();
+    const from=mem?arenaCenter(mem,ar):{x:80,y:120};
+    const to=tgt?arenaCenter(tgt,ar):{x:220,y:100};
+    spawnProj(ar,af,from,to,cfg.boosted||cfg.first?'#ffd23f':'#5ff2c8',cfg.kind==='hit');
+    bWait(()=>{
+      if(cfg.onImpact)cfg.onImpact();
+      if(cfg.first||cfg.kind==='shatter'||cfg.boosted){
+        ar.classList.add('hitstop');
+        bWait(()=>ar.classList.remove('hitstop'),85);
+      }
+      if(cfg.kind==='shatter'&&foeMin){
+        foeMin.classList.add('shatter');
+        SFX.shatter();
+        flash('#5ff2c8');
+        shake(true);
+        spawnSlash(af,to,'#5ff2c8');
+        burst('#foe-minion svg',['#5ff2c8','#ffd23f','#ffffff'],cfg.boosted?32:24);
+        banner('SHATTERED!');
+        bWait(()=>{S.shatteringMinion=false;const slot=document.getElementById('foe-minion-slot');if(slot){slot.innerHTML='';slot.dataset.key=''}},420);
+      }else if(foeMain){
+        foeMain.classList.remove('hurt');void foeMain.offsetWidth;foeMain.classList.add('hurt');
+        (cfg.first||cfg.boosted)?SFX.crit():SFX.hit();
+        flash((cfg.first||cfg.boosted)?'#ffd23f':'#ffffff');
+        shake(cfg.first||cfg.boosted);
+        spawnSlash(af,to,(cfg.first||cfg.boosted)?'#ffd23f':'#ffffff');
+        burst('#foe-main svg',(cfg.first||cfg.boosted)?['#ffd23f','#fff4b0','#ff5a5f']:['#ffffff','#7fe3ff','#5ff2c8'],cfg.boosted?32:cfg.first?24:18);
+      }
+      if(cfg.xpGain){floatText(`+${cfg.xpGain} XP`,'xp','.foe.main',-10)}
+      if(cfg.boosted){floatText('VERDICT x2!','crit','.foe.main',-78)}
+      if(cfg.first){floatText('Critical!','crit','.foe.main',-46)}
+      if(cfg.combo>=2){floatText(cfg.combo>=5?`FEVER x${cfg.combo}!`:`Combo x${cfg.combo}`,'combo','.foe.main',28)}
+      if(cfg.quick){floatText('Quick!','quick','.foe.main',58)}
+      if(cfg.gaugeFull){bWait(()=>{SFX.gauge();floatText('VERDICT READY!','crit','#hud-slot',10)},90)}
+      if(cfg.feverNow){bWait(()=>{banner('FEVER MODE!');SFX.fever()},140)}
+    },200);
+    bWait(()=>{if(mem)mem.classList.remove('lunge');if(foeMain)foeMain.classList.remove('hurt');S.animating=false;updateBattleCmdOnly()},450);
+  }else if(cfg.kind==='immune'){
+    if(mem){mem.classList.remove('lunge','ghost-pass');void mem.offsetWidth;mem.classList.add('lunge')}
+    SFX.whoosh();
+    const from=mem?arenaCenter(mem,ar):{x:80,y:120};
+    const mid=foeMain?arenaCenter(foeMain,ar):{x:220,y:100};
+    const to=victim?arenaCenter(victim,ar):{x:160,y:240};
+    spawnProj(ar,af,from,mid,'#7fe3ff',false);
+    bWait(()=>{
+      if(mem)mem.classList.add('ghost-pass');
+      SFX.clank();
+      floatText('PASSES THROUGH!','quick',cfg.p?`.mem[data-p="${cfg.p}"]`:'.foe.main',-14);
+      spawnProj(ar,af,mid,to,'#ff5a5f',false);
+    },180);
+    bWait(()=>{
+      if(cfg.onImpact)cfg.onImpact();
+      if(victim){victim.classList.remove('vhurt');void victim.offsetWidth;victim.classList.add('vhurt')}
+      shake(false);flash('#ff5a5f');
+      floatText('Immune!','miss','.victim');
+      if(cfg.brokeStreak)floatText('STREAK BROKEN','miss','.foe.main',-10);
+    },360);
+    bWait(()=>{if(mem)mem.classList.remove('lunge','ghost-pass');if(victim)victim.classList.remove('vhurt');S.animating=false;updateBattleCmdOnly()},520);
+  }else{
+    const src=foeMin||foeMain;
+    if(src){src.classList.remove('foe-lunge');void src.offsetWidth;src.classList.add('foe-lunge')}
+    const from=src?arenaCenter(src,ar):{x:220,y:100};
+    const to=victim?arenaCenter(victim,ar):{x:160,y:240};
+    spawnProj(ar,af,from,to,'#ff5a5f',false);
+    bWait(()=>{
+      if(cfg.onImpact)cfg.onImpact();
+      if(victim){victim.classList.remove('vhurt');void victim.offsetWidth;victim.classList.add('vhurt')}
+      cfg.brokeStreak?SFX.break():SFX.miss();
+      shake(false);flash('#ff5a5f');
+      floatText('Miss','miss','.victim');
+      if(cfg.brokeStreak)floatText('STREAK BROKEN','miss','.foe.main',-10);
+    },200);
+    bWait(()=>{if(src)src.classList.remove('foe-lunge');if(victim)victim.classList.remove('vhurt');S.animating=false;updateBattleCmdOnly()},450);
+  }
+}
+
+let S={screen:'title',st:0,turn:0,line:0,hp:0,harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,combo:0,lastStars:0,bonus:0,
+xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],
+mapSel:0,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
+quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false};
+const KEEP=['xp','bestCombo','loopholes','quicks','rapidBest','endlessBest','gauge','stars','badges','cleared','codex'];
+try{const d=JSON.parse(localStorage.getItem('wa-save')||'{}');KEEP.forEach(k=>{const v=d[k];if(v===undefined||v===null)return;if(Array.isArray(S[k])){if(Array.isArray(v))S[k]=k==='codex'?[...new Set([...S.codex,...v])]:v}else if(typeof v===typeof S[k])S[k]=v})}catch(e){}
+const firstOpen=STAGES.findIndex(s=>!S.cleared.includes(s.id));
+S.mapSel=firstOpen>=0?firstOpen:0;
+function save(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('wa-save',JSON.stringify(o))}catch(e){}}
+let fx=null,tw=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function go(s){clearBattleTimers();if(s!=='rapid'){clearInterval(rt);if(R&&R.phase!=='done')R=null}if(s!=='endless'&&E&&E.phase!=='done')E=null;S.screen=s;render();window.scrollTo(0,0);syncMusic()}
+function render(){({title:vTitle,how:vHow,map:vMap,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,card:vCard}[S.screen]||vTitle)();flush();syncMusic()}
+const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const starTotal=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+function hud(){
+  const l=levelOf(S.xp);
+  const g=Math.min(100,Math.max(0,S.gauge||0));
+  const comboEl=S.combo>=2?`<span class="combo${S.combo>=5?' fever':''}">${S.combo>=5?`FEVER x${S.combo}!`:`Combo x${S.combo}`}</span>`:'';
+  const gEl=`<span class="vgauge${g>=100?' ready':''}" title="Verdict Gauge: charges on right answers; use at 100% in battle"><i style="width:${g}%"></i><span>${g>=100?'⚖ READY!':`⚖ ${g}%`}</span></span>`;
+  return `<div class="hud"><span class="lv">Lv ${l} · ${RANKS[l-1]}</span><span class="xpbar" role="img" aria-label="${S.xp} XP, ${xpPct(S.xp)}% of the way to the next level"><i style="width:${xpPct(S.xp)}%"></i></span><span>${S.xp} XP</span>${gEl}${comboEl}</div>`;
+}
+function award(id){if(S.badges.includes(id))return;S.badges.push(id);save();const b=BADGES.find(x=>x.id===id);if(b)later(()=>setTimeout(()=>toast(b),700))}
+function gain(n){const before=levelOf(S.xp);S.xp+=n;const after=levelOf(S.xp);if(after>before)later(()=>setTimeout(()=>levelUp(after),650));save()}
+function quickElapsed(){
+  if(!S.quickReady)return 0;
+  return S.quickSpent+(S.quickSince?performance.now()-S.quickSince:0);
+}
+function startQuickIfReady(){
+  if(S.screen==='battle'&&S.phase==='turn'&&!S.quickReady){
+    S.quickReady=true;S.quickSince=performance.now();
+    renderQbar();
+  }
+}
+function pauseQuick(){
+  if(S.quickReady&&S.quickSince){S.quickSpent+=performance.now()-S.quickSince;S.quickSince=0}
+}
+function resumeQuick(){
+  if(S.quickReady&&!S.quickSince){S.quickSince=performance.now()}
+}
+function renderQbar(){
+  const slot=document.getElementById('qbar-slot');if(!slot)return;
+  if(!S.quickReady){slot.innerHTML='';return}
+  const el=Math.max(0,quickElapsed());
+  if(el>=QUICK){slot.innerHTML='';return}
+  slot.innerHTML=`<div class="qbar" aria-hidden="true"><i style="animation-duration:${QUICK}ms;animation-delay:-${Math.round(el)}ms"></i></div>`;
+}
+function computeReward(kind){
+  const quick=quickElapsed()<QUICK,first=S.turnMiss===0,boosted=S.boosted;
+  const prevCombo=S.combo,prevG=S.gauge;
+  S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo);
+  const mult=S.combo>=5?2:S.combo>=3?1.5:S.combo>=2?1.25:1;
+  let n=Math.round(50*mult*(first?1.5:1))+(quick?25:0);
+  if(boosted){n*=2;S.boosted=false}
+  else{S.gauge=Math.min(100,S.gauge+25+(first?10:0)+(quick?10:0))}
+  if(quick){S.quicks++;if(S.quicks>=5)award('quick5')}
+  if(S.combo>=5)award('combo5');
+  gain(n);
+  return{xpGain:n,first,quick,boosted,combo:S.combo,feverNow:prevCombo<5&&S.combo>=5,gaugeFull:!boosted&&prevG<100&&S.gauge>=100};
+}
+function computePenalty(){
+  const prevCombo=S.combo;
+  S.combo=0;S.turnMiss++;S.misses++;S.gauge=Math.max(0,S.gauge-15);
+  return prevCombo>=3;
+}
+function useVerdict(){
+  if(S.screen!=='battle'||S.phase!=='turn'||S.gauge<100||S.boosted||S.animating)return;
+  const st=STAGES[S.st],t=st.turns[S.turn];
+  S.gauge=0;S.boosted=true;
+  SFX.fever();flash('#ffd23f');banner('PRECEDENT STRIKE!');
+  burst('.party',['#ffd23f','#5ff2c8','#ffffff'],22);
+  if(S.harm>0){S.harm--;later(()=>floatText('-1 HARM','xp','#victim-bar',-10))}
+  if(t.options){
+    const wrongIdx=S.order.find(idx=>!t.options[idx].ok&&!S.cutOpts.includes(idx));
+    if(wrongIdx!==undefined)S.cutOpts.push(wrongIdx);
+  }else{
+    const rights=[].concat(t.right).filter(x=>!S.hits.includes(x.g||(x.p+':'+x.m)));
+    const rightP=[...new Set(rights.map(x=>x.p))];
+    if(!S.pick){
+      S.hintParties=rightP;
+    }else if(rightP.includes(S.pick)){
+      const wrongM=(t.moves[S.pick]||[]).find(m=>!rights.some(x=>x.p===S.pick&&x.m===m)&&!S.cutOpts.includes(m));
+      if(wrongM)S.cutOpts.push(wrongM);
+    }else{
+      S.pick=null;
+      S.hintParties=rightP;
+    }
+  }
+  save();render();
+}
+
+/* Rapid Docket: a timed lightning round */
+let R=null,rt=0;
+const RT=60000;
+function pool(){
+  const q=[];
+  STAGES.filter(st=>S.cleared.includes(st.id)).forEach(st=>st.turns.forEach(t=>{
+    if(t.options){const ok=t.options.find(o=>o.ok);q.push({c:st.name,s:t.minion?t.minion.spr:st.beast.spr,q:t.say,opts:shuffle(t.options.map(o=>({t:o.t,ok:!!o.ok}))),why:ok.r});return}
+    const rights=[].concat(t.right),r=rights[Math.floor(Math.random()*rights.length)];
+    const isR=(p,m)=>rights.some(x=>x.p===p&&x.m===m),d=[];
+    Object.keys(t.moves).forEach(p=>t.moves[p].forEach(m=>{if(!isR(p,m))d.push({t:st.labels[p]+' · '+MOVES[m].n,ok:false})}));
+    q.push({c:st.name,s:st.beast.spr,q:t.say+(t.need>1?' Pick one of them.':''),opts:shuffle([{t:st.labels[r.p]+' · '+MOVES[r.m].n,ok:true},...shuffle(d).slice(0,3)]),why:r.t});
+  }));
+  return shuffle(q);
+}
+function rapidStart(){clearInterval(rt);R={pool:pool(),i:0,score:0,streak:0,best:0,left:RT,last:performance.now(),phase:'q',pick:-1,lock:false,xp:0,rec:false};SFX.start();later(()=>banner('Go!'));go('rapid');
+  rt=setInterval(()=>{if(!R||R.phase!=='q')return;const n=performance.now();R.left-=n-R.last;R.last=n;const b=document.querySelector('.timer i'),s=document.getElementById('secs');
+  if(b){b.style.width=Math.max(0,R.left/RT*100)+'%';b.parentNode.classList.toggle('low',R.left<10000)}if(s)s.textContent=Math.max(0,Math.ceil(R.left/1000))+'s';syncMusic();if(R.left<=0&&!R.lock)rapidEnd()},100)}
+function rapidAnswer(i){
+  if(!R||R.phase!=='q'||R.lock)return;const q=R.pool[R.i];if(!q||!q.opts[i])return;const o=q.opts[i];R.pick=i;
+  if(o.ok){R.score++;R.streak++;R.best=Math.max(R.best,R.streak);R.left=Math.min(RT,R.left+2000);R.lock=true;
+    later(()=>{(R.streak>=3?SFX.crit:SFX.hit)();burst('.rcard .face svg',['#ffd23f','#5ff2c8','#ffffff']);floatText('+1','xp','.rcard .face',-10);if(R.streak>=2)floatText(`Streak x${R.streak}`,'combo','.rcard .face',24);floatText('+2s','quick','.timer',0)});
+    render();setTimeout(()=>{if(!R)return;R.lock=false;R.pick=-1;R.i++;if(R.i>=R.pool.length){R.pool=pool();R.i=0}if(R.left<=0)rapidEnd();else render()},520)}
+  else{R.streak=0;R.left-=3000;R.phase='why';later(()=>{SFX.miss();flash('#ff5a5f');floatText('-3s','miss','.timer',0)});render()}
+}
+function rapidNext(){if(!R)return;R.phase='q';R.pick=-1;R.i++;if(R.i>=R.pool.length){R.pool=pool();R.i=0}R.last=performance.now();if(R.left<=0)rapidEnd();else render()}
+function rapidEnd(){clearInterval(rt);if(!R)return;R.phase='done';R.xp=R.score*25+R.best*10;R.rec=R.score>S.rapidBest&&R.score>0;S.rapidBest=Math.max(S.rapidBest,R.score);if(R.score>=10)award('rapid10');gain(R.xp);save();
+  later(()=>{SFX.win();if(R&&R.rec){confetti(70);banner('New record!')}});render()}
+function vRapid(){
+  if(!R){app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite('medal')}</div><div><h2>Rapid Docket</h2><p>60 seconds on the clock. Each right answer adds a point and 2 seconds. A wrong answer costs 3 seconds, and the clock stops while you read why. Questions come from the battles you have cleared.</p><p class="small">Best score: ${S.rapidBest}</p></div></div>
+    <div class="row"><button class="btn primary" data-act="rapidgo">Start the clock</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;return}
+  if(R.phase==='done'){app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${R.rec?'New record!':'Time is up!'}</h2>
+    <p class="rule">Score: ${R.score}</p><p>Best streak: x${R.best} · Personal best: ${S.rapidBest}</p><p>+${R.xp} XP</p></div>
+    <div class="row"><button class="btn primary" data-act="rapidgo">Play again</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;live.textContent=`Time is up. Score ${R.score}.`;return}
+  const q=R.pool[R.i];if(!q){R.phase='done';return vRapid()}
+  const cls=k=>R.pick<0?'':q.opts[k].ok?' right':(k===R.pick?' wrong':'');
+  app.innerHTML=`<section class="rapid">${hud()}<div class="rtop"><span>Score ${R.score}</span><span>${R.streak>=2?`<span class="combo${R.streak>=5?' fever':''}">Streak x${R.streak}</span>`:''}</span><span id="secs">${Math.max(0,Math.ceil(R.left/1000))}s</span>
+    <div class="timer${R.left<10000?' low':''}"><i style="width:${Math.max(0,R.left/RT*100)}%"></i></div></div>
+    <div class="win box rcard"><div class="face">${sprite(q.s)}</div><div><p class="small">${esc(q.c)}</p><p class="rq">${esc(q.q)}</p></div></div>
+    <div class="cmd">${q.opts.map((o,k)=>`<button class="btn${cls(k)}" data-act="rq" data-i="${k}" data-key="${k+1}"${R.pick>=0?' aria-disabled="true"':''}><span>${esc(o.t)}</span><kbd class="keycap">${k+1}</kbd></button>`).join('')}</div>
+    ${R.phase==='why'?`<div class="win box"><div class="face">${sprite('owl')}</div><p>${esc(q.why)}</p></div><div class="row"><button class="btn primary" data-act="rnext">Next question</button></div>`:''}</section>`;
+  live.textContent=R.phase==='why'?'Not quite. '+q.why:q.q;
+}
+
+/* New Cases: Endless survival mode on original hypotheticals */
+let E=null;
+function pickHypo(){
+  const wantLoop=(E.count%3===2);
+  let avail=HYPOS.filter(h=>!E.used.includes(h.id)&&h.loophole===wantLoop);
+  if(!avail.length)avail=HYPOS.filter(h=>h.loophole===wantLoop);
+  const h=avail[Math.floor(Math.random()*avail.length)];
+  if(!E.used.includes(h.id))E.used.push(h.id);
+  E.cur={...h,opts:shuffle(h.opts.map(o=>({...o})))};
+  if(wantLoop)later(()=>{SFX.objection();banner('LOOPHOLE WAVE!')});
+}
+function endlessStart(){
+  E={hearts:3,maxHearts:3,score:0,streak:0,best:0,count:0,phase:'q',pick:-1,lock:false,used:[],cur:null,xp:0,rec:false};
+  pickHypo();SFX.start();later(()=>banner('New Cases!'));go('endless');
+}
+function endlessAnswer(i){
+  if(!E||E.phase!=='q'||E.lock)return;
+  const h=E.cur,o=h&&h.opts[i];if(!o)return;
+  E.pick=i;
+  if(o.ok){
+    E.score++;E.streak++;E.best=Math.max(E.best,E.streak);E.count++;E.lock=true;
+    if(h.loophole){S.gauge=Math.min(100,(S.gauge||0)+20);save()}
+    later(()=>{
+      (h.loophole?SFX.shatter:E.streak>=3?SFX.crit:SFX.hit)();
+      burst('.ecard .face svg',['#ffd23f','#5ff2c8','#ffffff'],E.streak>=5?24:18);
+      floatText('+1','xp','.ecard .face',-10);
+      if(E.streak>=2)floatText(E.streak>=5?`FEVER x${E.streak}!`:`Streak x${E.streak}`,'combo','.ecard .face',24);
+      if(h.loophole)floatText('+20% Gauge','quick','.ecard .face',52);
+    });
+    render();
+    setTimeout(()=>{if(!E)return;E.lock=false;E.pick=-1;pickHypo();render()},580);
+  }else{
+    E.hearts--;E.streak=0;E.count++;E.phase='why';
+    later(()=>{SFX.miss();flash('#ff5a5f');floatText('-1 Heart','miss','.hearts',0)});
+    render();
+  }
+}
+function endlessNext(){
+  if(!E)return;
+  if(E.hearts<=0){endlessEnd();return}
+  E.phase='q';E.pick=-1;pickHypo();render();
+}
+function endlessEnd(){
+  if(!E)return;
+  E.phase='done';E.xp=E.score*30+E.best*15;
+  E.rec=E.score>(S.endlessBest||0)&&E.score>0;
+  S.endlessBest=Math.max(S.endlessBest||0,E.score);
+  gain(E.xp);save();
+  later(()=>{SFX.win();if(E&&E.rec){confetti(70);banner('New record!')}});
+  render();
+}
+function vEndless(){
+  if(!E){app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite('unsettled')}</div><div><h2>New Cases</h2><p>Apply the legal rules to 12 fresh hypothetical AI-harm scenarios. You have 3 hearts. Every 3rd case brings a Loophole Wave for bonus Verdict Gauge charge.</p><p class="small">All scenarios here are fictional practice cases (not real lawsuits). Best score: ${S.endlessBest||0}</p></div></div>
+    <div class="row"><button class="btn primary" data-act="endlessgo">Start survival</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;return}
+  if(E.phase==='done'){app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${E.rec?'New record!':'Docket closed!'}</h2>
+    <p class="rule">Cases cleared: ${E.score}</p><p>Best streak: x${E.best} · Personal best: ${S.endlessBest||0}</p><p>+${E.xp} XP</p></div>
+    <div class="row"><button class="btn primary" data-act="endlessgo">Play again</button><button class="btn ghost" data-act="card">Advocate Card</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;live.textContent=`Run finished. Cases cleared: ${E.score}.`;return}
+  const q=E.cur;if(!q){E.phase='done';return vEndless()}
+  const cls=k=>E.pick<0?'':q.opts[k].ok?' right':(k===E.pick?' wrong':'');
+  const heartsHtml=Array.from({length:E.maxHearts},(_,idx)=>`<span class="heart${idx<E.hearts?'':' lost'}" aria-hidden="true">${idx<E.hearts?'♥':'♡'}</span>`).join('');
+  app.innerHTML=`<section class="rapid">${hud()}
+    <div class="rtop">
+      <span>Cases ${E.score}</span>
+      <span>${E.streak>=2?`<span class="combo${E.streak>=5?' fever':''}">${E.streak>=5?`FEVER x${E.streak}!`:`Streak x${E.streak}`}</span>`:''}</span>
+      <span class="hearts" role="img" aria-label="${E.hearts} of ${E.maxHearts} hearts left">${heartsHtml}</span>
+    </div>
+    <div class="win box ecard"><div class="face">${sprite(q.spr)}</div><div>
+      <span class="hypo-pill${q.loophole?' loop':''}">${q.loophole?'Loophole Wave · ':''}Hypothetical case (not a real lawsuit)</span>
+      <p class="small">Case #${E.count+1} · ${esc(q.title)} · ${esc(q.tag)}</p>
+      <p class="rq">${esc(q.q)}</p>
+    </div></div>
+    <div class="cmd">${q.opts.map((o,k)=>`<button class="btn${cls(k)}" data-act="eq" data-i="${k}" data-key="${k+1}"${E.pick>=0?' aria-disabled="true"':''}><span>${esc(o.t)}</span><kbd class="keycap">${k+1}</kbd></button>`).join('')}</div>
+    ${E.phase==='why'?`<div class="win box"><div class="face">${sprite('owl')}</div><p>${esc(q.why)}</p></div><div class="row"><button class="btn primary" data-act="enext">${E.hearts>0?'Next case':'See final score'}</button></div>`:''}</section>`;
+  live.textContent=E.phase==='why'?'Not quite. '+q.why:q.q;
+}
+
+/* Shareable Advocate Card with sprite-drawn PNG badge */
+function drawSprCanvas(g,name,ox,oy,px){
+  const d=SPR[name];if(!d)return;
+  d.px.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.'){g.fillStyle=d.p[ch]||'#f0f';g.fillRect(ox+x*px,oy+y*px,px,px)}}});
+}
+function vCard(){
+  const l=levelOf(S.xp),rank=RANKS[l-1],stars=starTotal(),trophies=S.badges.length;
+  app.innerHTML=`<section class="card-view">
+    <div class="win adv-card" id="adv-card">
+      <div class="adv-head">
+        <div style="display:flex;align-items:center;gap:12px">${sprite('medal')}<div><h2>WHO ANSWERS?</h2><small>ADVOCATE LICENSE</small></div></div>
+        ${sprite('owl')}
+      </div>
+      <div class="adv-rank"><b>Lv ${l} · ${esc(rank)}</b><span class="xpbar"><i style="width:${xpPct(S.xp)}%"></i></span><span>${S.xp} XP</span></div>
+      <div class="adv-cases">${STAGES.map((s,i)=>{const n=S.stars[s.id]||0;return `<div class="adv-case"><span>${i+1}. ${esc(NODES[i].zone)}</span><span class="qstars" aria-label="${n} of 3 stars">${starsTxt(n)}</span></div>`}).join('')}</div>
+      <div class="adv-stats">
+        <div class="adv-stat"><small>Stars</small><b>${stars}/18</b></div>
+        <div class="adv-stat"><small>Trophies</small><b>${trophies}/${BADGES.length}</b></div>
+        <div class="adv-stat"><small>Best Combo</small><b>x${S.bestCombo}</b></div>
+        <div class="adv-stat"><small>Rapid / New Cases</small><b>${S.rapidBest} / ${S.endlessBest||0}</b></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" data-act="copy-card" id="copy-card-btn"><span>Copy scorecard</span></button>
+      <button class="btn" data-act="png-card" id="png-card-btn"><span>Save PNG badge</span></button>
+      <button class="btn ghost" data-act="map"><span>Back to the map</span></button>
+    </div>
+  </section>`;
+}
+function copyCard(){
+  const l=levelOf(S.xp);
+  const row=STAGES.map(s=>{const n=S.stars[s.id]||0;return n?'★'.repeat(n)+'☆'.repeat(3-n):'☆☆☆'}).join(' ');
+  const txt=`Who Answers? | Lv ${l} ${RANKS[l-1]}\nCases: ${row} (${starTotal()}/18)\nTrophies: ${S.badges.length}/${BADGES.length} | Best combo: x${S.bestCombo}\nRapid Docket: ${S.rapidBest} | New Cases: ${S.endlessBest||0}\nhttps://who-answers-production.up.railway.app/`;
+  const done=()=>{
+    SFX.badge();
+    const b=document.getElementById('copy-card-btn');
+    if(b){b.querySelector('span').textContent='Copied!';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Copy scorecard'},2200)}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done()});
+  }else{fallbackCopy(txt);done()}
+}
+function fallbackCopy(txt){
+  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e){}
+}
+function downloadCardPng(){
+  const c=document.createElement('canvas');c.width=720;c.height=420;
+  const g=c.getContext('2d');if(!g)return;
+  g.imageSmoothingEnabled=false;
+  const gr=g.createLinearGradient(0,0,0,420);gr.addColorStop(0,'#2a3d99');gr.addColorStop(1,'#101a4c');
+  g.fillStyle=gr;g.fillRect(0,0,720,420);
+  g.strokeStyle='#f4f4ff';g.lineWidth=6;g.strokeRect(12,12,696,396);
+  g.strokeStyle='#ffd23f';g.lineWidth=3;g.strokeRect(20,20,680,380);
+  drawSprCanvas(g,'medal',38,34,3);
+  drawSprCanvas(g,'owl',634,34,3);
+  g.fillStyle='#ffd23f';g.font='bold 24px monospace';g.fillText('WHO ANSWERS?',96,60);
+  g.fillStyle='#5ff2c8';g.font='bold 13px monospace';g.fillText('ADVOCATE LICENSE',96,82);
+  const l=levelOf(S.xp);
+  g.fillStyle='#ffffff';g.font='bold 19px monospace';g.fillText(`Lv ${l} · ${RANKS[l-1]} (${S.xp} XP)`,40,126);
+  g.fillStyle='#0a0f2c';g.fillRect(40,140,640,16);
+  const barW=Math.round(640*xpPct(S.xp)/100);
+  const bgr=g.createLinearGradient(40,0,680,0);bgr.addColorStop(0,'#5ff2c8');bgr.addColorStop(1,'#ffd23f');
+  g.fillStyle=bgr;g.fillRect(40,140,barW,16);
+  g.strokeStyle='#a9cbe8';g.lineWidth=2;g.strokeRect(40,140,640,16);
+  STAGES.forEach((s,i)=>{
+    const col=i%3,row=Math.floor(i/3),x=40+col*216,y=176+row*48;
+    g.fillStyle='rgba(10,15,44,0.7)';g.fillRect(x,y,204,40);
+    g.strokeStyle='rgba(255,255,255,0.28)';g.strokeRect(x,y,204,40);
+    drawSprCanvas(g,s.beast.spr,x+8,y+4,2);
+    g.fillStyle='#ffffff';g.font='bold 12px monospace';g.fillText(`${i+1}.${NODES[i].zone}`,x+44,y+24);
+    const n=S.stars[s.id]||0;
+    g.fillStyle='#ffd23f';g.font='15px monospace';g.fillText('★'.repeat(n)+'☆'.repeat(3-n),x+142,y+25);
+  });
+  const stats=[['STARS',`${starTotal()}/18`],['TROPHIES',`${S.badges.length}/${BADGES.length}`],['BEST COMBO',`x${S.bestCombo}`],['RAPID / NEW',`${S.rapidBest} / ${S.endlessBest||0}`]];
+  stats.forEach((st,i)=>{
+    const x=40+i*162,y=290;
+    g.fillStyle='rgba(10,15,44,0.82)';g.fillRect(x,y,152,68);
+    g.strokeStyle='rgba(255,255,255,0.3)';g.strokeRect(x,y,152,68);
+    g.fillStyle='#b8c4ff';g.font='12px monospace';g.fillText(st[0],x+12,y+24);
+    g.fillStyle='#ffd23f';g.font='bold 20px monospace';g.fillText(st[1],x+12,y+52);
+  });
+  g.fillStyle='#d6dcf5';g.font='13px monospace';g.fillText('who-answers-production.up.railway.app',40,388);
+  const url=c.toDataURL('image/png');
+  const a=document.createElement('a');a.download='who-answers-card.png';a.href=url;
+  document.body.appendChild(a);a.click();a.remove();
+  SFX.star();
+  const b=document.getElementById('png-card-btn');
+  if(b){b.querySelector('span').textContent='Saved!';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Save PNG badge'},2200)}
+}
+
+function vTitle(){
+  app.innerHTML=`<section class="title"><div class="poster">${SCENE}<div class="cast bob">${['builder','deployer','vendor','user','ai'].map(n=>sprite(n)).join('')}</div></div>
+  <div class="intro"><h1>Who Answers?</h1><p>A pocket RPG about one question: when an AI system causes harm, who is legally responsible?</p><p>Battle six Harm Beasts drawn from real cases. Choose who answers and which legal claim reaches them, break the loopholes companies raise, and climb from Intern to Justice.</p>
+  <div class="row"><button class="btn primary" data-act="map">${S.xp?'Continue the quest':'Start the quest'}</button><button class="btn ghost" data-act="how">How to play</button></div>
+  <p class="small">Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
+}
+function vHow(){
+  const steps=['Each battle opens with an illustrated cutscene of what happened. Use Next or Skip cutscene (S) to jump into battle.','On your turn, pick who answers, then the legal claim that reaches them. Check Evidence (E) or Ask the Owl (H) anytime without losing Quick Bonus time.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus.','Right answers charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Test yourself in Rapid Docket (timed) and New Cases (3-heart hypothetical survival), then export your Advocate Card.'];
+  app.innerHTML=`<section class="how"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>How to play</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>
+  <h3>The cast</h3><div class="roles">${Object.keys(ROLES).map(k=>`<div class="role">${sprite(k)}<b>${ROLES[k].r}</b><span>${ROLES[k].g}</span></div>`).join('')}</div>
+  <div class="row"><button class="btn primary" data-act="map">To the map</button></div></section>`;
+}
+function briefHtml(i){
+  const s=STAGES[i],done=S.cleared.includes(s.id),n=S.stars[s.id]||0;
+  return `<div class="qi">${sprite(s.beast.spr)}</div>
+  <div class="qt"><b>${i+1}. ${esc(s.name)}</b><span>${esc(s.tag)}</span><small>${esc(s.case)}${done?` · <span class="qstars" aria-label="${n} of 3 stars">${starsTxt(n)}</span>`:' · Unplayed'}</small></div>
+  <button class="btn primary" data-act="stage" data-i="${i}"><span>${done?(n<3?'Go for 3 stars':'Replay'):'Fight'}</span></button>`;
+}
+function updateMapSel(i,moveFocus){
+  S.mapSel=(i+STAGES.length)%STAGES.length;
+  const n=NODES[S.mapSel];
+  const hero=document.getElementById('mhero');
+  if(hero){hero.style.left=n.x+'%';hero.style.top=`calc(${n.y}% - 28px)`}
+  document.querySelectorAll('.mnode').forEach(el=>el.classList.toggle('sel',+el.dataset.i===S.mapSel));
+  document.querySelectorAll('.mpill').forEach(el=>el.classList.toggle('sel',+el.dataset.i===S.mapSel));
+  const br=document.getElementById('map-brief');
+  if(br)br.innerHTML=briefHtml(S.mapSel);
+  if(moveFocus){const el=document.querySelector(`.mnode[data-i="${S.mapSel}"]`);if(el)el.focus({preventScroll:true})}
+}
+function vMap(){
+  const all=S.cleared.includes('unsettled');
+  const sel=Math.min(STAGES.length-1,Math.max(0,S.mapSel||0));
+  const hn=NODES[sel];
+  const unlockedEndless=S.cleared.length>=2;
+  app.innerHTML=`<section class="map"><div class="maphead"><h2>The quest map</h2>${hud()}<p class="small">Stars ${starTotal()}/18 · Trophies ${S.badges.length}/${BADGES.length} · Best combo x${S.bestCombo}</p><p>Pick a landmark on the map (or press arrows / 1 to 6) to preview the case and fight.</p></div>
+  <div class="world" id="world-map">${worldSvg()}
+    ${STAGES.map((s,i)=>{const nd=NODES[i],done=S.cleared.includes(s.id),n=S.stars[s.id]||0;return `<button class="mnode${done?' done':''}${i===sel?' sel':''}" data-act="msel" data-i="${i}" style="left:${nd.x}%;top:${nd.y}%" aria-label="${i+1}. ${esc(s.name)} (${nd.zone})">${sprite(s.beast.spr)}<span class="mnum">${i+1}</span>${done?`<span class="mstars" aria-hidden="true">${starsTxt(n)}</span>`:''}</button>`}).join('')}
+    <div class="mhero" id="mhero" aria-hidden="true" style="left:${hn.x}%;top:calc(${hn.y}% - 28px)">${sprite('owl')}</div>
+  </div>
+  <div class="mstrip" role="tablist" aria-label="Cases">${STAGES.map((s,i)=>{const done=S.cleared.includes(s.id),n=S.stars[s.id]||0;return `<button class="mpill${done?' done':''}${i===sel?' sel':''}" data-act="msel" data-i="${i}"><b>${i+1}${done?` ${'★'.repeat(n)}`:''}</b><span>${esc(NODES[i].zone)}</span></button>`}).join('')}</div>
+  <div class="brief" id="map-brief">${briefHtml(sel)}</div>
+  <div class="modes">
+    <div class="quest rapidq${S.cleared.length?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on cleared cases.</span><small>${S.cleared.length?`Best score: ${S.rapidBest}`:'Clear 1 battle to unlock'}</small></div>
+    ${S.cleared.length?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
+    <div class="quest endlessq${unlockedEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 12 fresh hypothetical cases.</span><small>${unlockedEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
+    ${unlockedEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
+  </div>
+  <div class="row">${all?'<button class="btn primary" data-act="end"><span>See the answer chart</span></button>':''}<button class="btn ghost" data-act="codex"><span>Codex and trophies</span></button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button></div></section>`;
+}
+function startStage(i){
+  clearBattleTimers();
+  const st=STAGES[i];if(!st)return;
+  S.mapSel=i;
+  Object.assign(S,{st:i,turn:0,line:0,hp:total(st),harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false});
+  go('battle');
+}
+function enterTurn(i){
+  const st=STAGES[S.st],t=st.turns[i];
+  Object.assign(S,{turn:i,phase:'turn',pick:null,hits:[],turnStart:performance.now(),turnMiss:0,boosted:false,cutOpts:[],hintParties:[],quickReady:false,quickSpent:0,quickSince:0,order:t.options?shuffle(t.options.map((o,k)=>k)):null});
+  if(i===0)later(()=>showBossSplash(st,S.st));
+  if(t.kind==='counter')later(()=>{SFX.objection();banner('LOOPHOLE!')});
+  render();
+}
+function text(st,t){
+  if(S.phase==='intro')return st.intro[S.line];
+  if(S.phase==='turn')return {f:t.kind==='counter'?t.minion.spr:st.beast.spr,t:S.hits.length&&t.say2?t.say2:t.say};
+  if(S.phase==='hint')return {f:'owl',t:t.hint};
+  if(S.phase==='result')return {f:S.face,t:S.msg};
+  if(S.phase==='split'){const sp=SPLITS[st.id];return{f:'owl',t:S.splitLocked?sp.explain:sp.prompt}}
+  if(S.phase==='won')return {f:'owl',t:st.win};
+  return {f:'owl',t:`The harm meter is full. The loss stays with ${st.victim}. When no one legally answers, the person who was hurt carries the cost. Try again?`};
+}
+function commands(st,t){
+  const dis=S.animating?' disabled':'';
+  if(S.phase==='intro')return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button><button class="btn ghost" data-act="skip-intro"${dis}><span>Skip cutscene</span><kbd class="keycap">S</kbd></button>`;
+  if(['hint','result'].includes(S.phase))return `<button class="btn primary" data-act="next"${dis}><span>Next</span></button>`;
+  if(S.phase==='split'){
+    const sp=SPLITS[st.id],lg=S.splitGuess,rg=100-lg;
+    return `<div class="split-card" id="split-card">
+      <div class="split-sides">
+        <div class="split-side">${sprite(sp.left.role)}<div><b>${esc(sp.left.label)}</b><span class="split-pct" id="split-l-pct">${lg}%</span></div></div>
+        <div class="split-side right"><div><b>${esc(sp.right.label)}</b><span class="split-pct" id="split-r-pct">${rg}%</span></div>${sprite(sp.right.role)}</div>
+      </div>
+      <div>
+        <div class="split-bar-lbl">Your guess</div>
+        <div class="split-bar"><div class="lfill" id="split-bar-l" style="width:${lg}%"></div></div>
+      </div>
+      ${!S.splitLocked?`<input type="range" id="split-range" class="split-range" min="0" max="100" step="1" value="${lg}" aria-label="Percentage of blame on ${esc(sp.left.label)}">
+      <button class="btn primary" data-act="split-lock"><span>Lock in guess</span></button>`:`
+      <div>
+        <div class="split-bar-lbl">Real jury split (${sp.left.actual}% ${esc(sp.left.label)} · ${sp.right.actual}% ${esc(sp.right.label)})</div>
+        <div class="split-bar actual"><div class="lfill" style="width:${sp.left.actual}%"></div></div>
+      </div>
+      <div class="split-res">${esc(S.splitAward.label)} +${S.splitAward.xp} XP</div>
+      <button class="btn primary" data-act="split-next"><span>Continue battle</span></button>`}
+    </div>`;
+  }
+  if(S.phase==='won')return `<button class="btn primary" data-act="verdict"${dis}><span>Read the verdict</span></button>`;
+  if(S.phase==='lost')return '<button class="btn primary" data-act="retry"><span>Try again</span></button><button class="btn ghost" data-act="map"><span>Back to the map</span></button>';
+  const qb='<div id="qbar-slot" style="grid-column:1/-1"></div>';
+  const vBtn=(S.gauge>=100&&!S.boosted)?`<button class="btn verdict-btn" data-act="verdict-strike"${dis}><span class="v-icon">⚖</span><span><b>Precedent Strike</b><small>Cut a wrong choice, 2x XP, heal 1 harm</small></span><kbd class="keycap">V</kbd></button>`:(S.boosted?'<div class="vboost">⚖ Precedent Strike active: 2x XP on your next hit!</div>':'');
+  const owl=`<button class="btn ghost" data-act="hint"${dis}>${sprite('owl')}<span>Ask the Owl</span><kbd class="keycap">H</kbd></button>`;
+  const ev=`<button class="btn ghost" data-act="evidence"${dis}><span>Evidence</span><kbd class="keycap">E</kbd></button>`;
+  if(t.options){
+    const label=t.kind==='riddle'?'Pick the most accurate answer':'Pick the rule that breaks the Loophole';
+    return qb+vBtn+`<p class="ask">${label}</p>`+S.order.map((i,idx)=>{const cut=S.cutOpts.includes(i);return `<button class="btn${cut?' cut':''}" data-act="counter" data-i="${i}" data-key="${idx+1}"${(dis||cut)?' disabled':''}><span>${esc(t.options[i].t)}</span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+owl+ev;
+  }
+  if(!S.pick)return qb+vBtn+'<p class="ask">Who answers?</p>'+st.party.map((p,idx)=>{const r=ROLES[roleOf(st,p)],hasHint=S.hintParties.length>0,cut=hasHint&&!S.hintParties.includes(p),hi=hasHint&&S.hintParties.includes(p);return `<button class="btn${cut?' cut':''}${hi?' hi':''}" data-act="pick" data-p="${p}" data-key="${idx+1}"${(dis||cut)?' disabled':''}>${sprite(roleOf(st,p))}<span><b>${esc(st.labels[p])}</b><small>${r.r}: ${r.g}</small></span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+owl+ev;
+  return qb+vBtn+`<p class="ask">${esc(st.labels[S.pick])} answers with which claim?</p>`+(t.moves[S.pick]||[]).map((m,idx)=>{const cut=S.cutOpts.includes(m);return `<button class="btn${cut?' cut':''}" data-act="move" data-m="${m}" data-key="${idx+1}"${(dis||cut)?' disabled':''}><span><b>${MOVES[m].n}</b><small>${MOVES[m].g}</small></span><kbd class="keycap">${idx+1}</kbd></button>`}).join('')+ev+`<button class="btn ghost" data-act="back"${dis}><span>Back</span><kbd class="keycap">Esc</kbd></button>`;
+}
+function mountBattle(st){
+  app.innerHTML=`<section class="battle" id="battle-root" data-st="${st.id}">
+  <div class="sbar"><h2>${esc(st.name)}</h2><span>${esc(st.case)}</span></div>
+  <div id="hud-slot"></div>
+  <div class="theater" id="theater-wrap" data-cs=""><div class="cs-stage" id="cs-stage"></div><div class="cs-bar"><span class="cs-cap" id="cs-cap"></span><div class="cs-dots" id="cs-dots"></div></div></div>
+  <div class="arena" id="arena" data-bg="${st.id}" data-heat="none" data-danger="0" hidden>
+    <div class="arena-bg">${ARENAS[st.id]||''}</div>
+    <div class="foes">
+      <div class="foe main bob" id="foe-main">${sprite(st.beast.spr)}<span class="tag">${esc(st.beast.name)}</span><span class="pips" id="foe-pips"></span></div>
+      <div id="foe-minion-slot" data-key=""></div>
+    </div>
+    <div class="party" id="party-slot">${st.party.map(p=>`<div class="mem" data-p="${p}">${sprite(roleOf(st,p))}<span class="tag">${esc(st.labels[p])}</span><small>${ROLES[roleOf(st,p)].r}</small></div>`).join('')}</div>
+    <div class="victim" id="victim-bar"><span>${esc(st.victim)}: harm</span><span class="meter"><i id="harm-fill" style="width:0%"></i></span><span id="harm-txt">0/${st.harmMax}</span></div>
+    <div class="arena-fx" id="arena-fx" aria-hidden="true"></div>
+  </div>
+  <div class="box win" id="dlg-box" data-dlg=""><div class="face" id="face"></div><div class="dlg-txt"><p id="say" aria-hidden="true"></p><span class="more" id="dlg-more" hidden>▼</span></div></div>
+  <div class="cmd" id="cmd-slot"></div></section>`;
+}
+function updateBattleCmdOnly(){
+  const st=STAGES[S.st],t=st.turns[S.turn],slot=document.getElementById('cmd-slot');
+  if(!slot||S.screen!=='battle')return;
+  slot.innerHTML=commands(st,t);
+  renderQbar();
+}
+function vBattle(){
+  const st=STAGES[S.st],t=st.turns[S.turn];
+  let root=document.getElementById('battle-root');
+  if(!root||root.dataset.st!==st.id){mountBattle(st);root=document.getElementById('battle-root')}
+  const hudSlot=document.getElementById('hud-slot');
+  if(hudSlot)hudSlot.innerHTML=hud();
+  const thWrap=document.getElementById('theater-wrap'),ar=document.getElementById('arena');
+  const inIntro=S.phase==='intro';
+  if(thWrap)thWrap.hidden=!inIntro;
+  if(ar)ar.hidden=inIntro;
+  if(inIntro&&thWrap){
+    const csKey=st.id+'|'+S.line;
+    if(thWrap.dataset.cs!==csKey){
+      thWrap.dataset.cs=csKey;
+      const list=CUTSCENES[st.id]||[],panel=list[S.line]||list[0];
+      const stageEl=document.getElementById('cs-stage'),capEl=document.getElementById('cs-cap'),dotsEl=document.getElementById('cs-dots');
+      if(stageEl&&panel){
+        stageEl.innerHTML=`<div class="cs-in" style="width:100%;height:100%">${panel.svg}</div>`;
+        if(panel.sfx==='stamp')later(()=>SFX.stamp());
+        if(panel.sfx==='alarm')later(()=>SFX.alarm());
+      }
+      if(capEl&&panel)capEl.textContent=panel.caption;
+      if(dotsEl)dotsEl.innerHTML=list.map((_,i)=>`<i class="${i===S.line?'on':''}"></i>`).join('');
+    }
+  }
+  const max=total(st),pipsEl=document.getElementById('foe-pips');
+  if(pipsEl){
+    pipsEl.setAttribute('aria-label',`Harm Beast strength ${S.hp} of ${max}`);
+    pipsEl.innerHTML=Array.from({length:max},(x,i)=>`<i class="${i<S.hp?'':'off'}"></i>`).join('');
+  }
+  const foeMain=document.getElementById('foe-main');
+  const showMinion=Boolean(t&&t.kind==='counter'&&(S.phase==='turn'||S.phase==='hint'||(S.phase==='result'&&!S.ok)));
+  if(foeMain){
+    foeMain.classList.toggle('dead',S.phase==='won');
+    foeMain.classList.toggle('shielded',showMinion);
+  }
+  const mSlot=document.getElementById('foe-minion-slot');
+  if(mSlot&&!S.shatteringMinion){
+    const mKey=showMinion?(S.turn+':'+t.minion.name):'';
+    if(mSlot.dataset.key!==mKey){
+      mSlot.dataset.key=mKey;
+      mSlot.innerHTML=showMinion?`<div class="foe minion bob slam-in" id="foe-minion">${sprite(t.minion.spr)}<span class="tag">${esc(t.minion.name)}</span></div>`:'';
+    }
+  }
+  const hFill=document.getElementById('harm-fill'),hTxt=document.getElementById('harm-txt');
+  if(hFill)hFill.style.width=(S.harm/st.harmMax*100)+'%';
+  if(hTxt)hTxt.textContent=`${S.harm}/${st.harmMax}`;
+  if(ar){
+    ar.dataset.heat=S.combo>=5?'fever':S.combo>=3?'warm':'none';
+    ar.dataset.danger=(S.harm>=st.harmMax-1&&S.phase!=='won')?'1':'0';
+  }
+  updateBattleCmdOnly();
+  const o=text(st,t),dlg=document.getElementById('dlg-box');
+  const dKey=`${S.st}|${S.phase}|${S.turn}|${S.line}|${S.hits.length}|${S.ok?1:0}|${S.splitLocked?1:0}|${o.f}|${o.t}`;
+  if(dlg&&dlg.dataset.dlg!==dKey){
+    dlg.dataset.dlg=dKey;
+    document.getElementById('face').innerHTML=sprite(o.f);
+    say(o.t,o.f);
+  }
+}
+function finishTyping(s){
+  clearInterval(tw);tw=0;
+  const el=document.getElementById('say');if(el)el.textContent=s;
+  const more=document.getElementById('dlg-more');
+  if(more)more.hidden=!['intro','hint','result'].includes(S.phase);
+  startQuickIfReady();
+}
+function say(s,face){
+  const el=document.getElementById('say'),box=document.getElementById('dlg-box'),more=document.getElementById('dlg-more');
+  if(!el)return;
+  live.textContent=s;clearInterval(tw);tw=0;
+  if(more)more.hidden=true;
+  if(reduce){el.textContent=s;if(more)more.hidden=!['intro','hint','result'].includes(S.phase);startQuickIfReady();return}
+  let i=0,k=0;el.textContent='';
+  tw=setInterval(()=>{
+    i+=3;k++;el.textContent=s.slice(0,i);
+    if(k%3===0)SFX.voice(face);
+    if(i>=s.length)finishTyping(s);
+  },18);
+  if(box)box.onclick=()=>{
+    if(tw){finishTyping(s);return}
+    if(['intro','hint','result'].includes(S.phase)&&!S.animating){SFX.blip();next()}
+  };
+}
+function next(){
+  if(S.animating)return;
+  const st=STAGES[S.st],t=st.turns[S.turn];
+  if(S.phase==='intro'){S.line++;if(S.line>=st.intro.length)enterTurn(0);else render();return}
+  if(S.phase==='hint'){S.phase='turn';resumeQuick();render();return}
+  if(S.phase==='result'){
+    if(S.ok){
+      if(t.kind==='answer'&&S.hits.length<(t.need||1)){
+        S.phase='turn';S.pick=null;S.turnStart=performance.now();S.turnMiss=0;S.boosted=false;S.cutOpts=[];S.hintParties=[];S.quickReady=false;S.quickSpent=0;S.quickSince=0;render();return;
+      }
+      const sp=SPLITS[st.id];
+      if(sp&&sp.afterTurn===S.turn&&!S.splitDone){
+        S.phase='split';S.splitGuess=50;S.splitLocked=false;S.splitDone=true;S.splitAward=null;render();return;
+      }
+      if(S.turn+1>=st.turns.length){
+        S.phase='won';
+        later(()=>{SFX.win();confetti(80);banner('CASE CLOSED!')});
+        render();
+      }else enterTurn(S.turn+1);
+      return;
+    }
+    if(S.harm>=st.harmMax){S.phase='lost';later(()=>SFX.miss());render();return}
+    S.phase='turn';S.pick=null;render();
+  }
+}
+function choose(p,m){
+  if(S.animating)return;
+  const st=STAGES[S.st],t=st.turns[S.turn],rights=[].concat(t.right);
+  const r=rights.find(x=>x.p===p&&x.m===m);
+  if(r){
+    const g=r.g||(r.p+':'+r.m);
+    if(S.hits.includes(g)){S.ok=true;S.face='owl';S.msg='Already counted. Who else shares the blame?';S.phase='result';render();return}
+    const rew=computeReward('hit');
+    S.hits.push(g);S.ok=true;S.face=roleOf(st,p);S.msg='Effective! '+r.t;S.phase='result';
+    playAttack({kind:'hit',p,first:rew.first,quick:rew.quick,boosted:rew.boosted,combo:rew.combo,xpGain:rew.xpGain,feverNow:rew.feverNow,gaugeFull:rew.gaugeFull,onImpact:()=>{
+      S.hp--;SFX.hpTick();
+      const pipsEl=document.getElementById('foe-pips');
+      if(pipsEl){const max=total(st);pipsEl.setAttribute('aria-label',`Harm Beast strength ${S.hp} of ${max}`);pipsEl.innerHTML=Array.from({length:max},(x,i)=>`<i class="${i<S.hp?'':'off'}"></i>`).join('')}
+      const ar=document.getElementById('arena');if(ar)ar.dataset.heat=S.combo>=5?'fever':S.combo>=3?'warm':'none';
+      const hudSlot=document.getElementById('hud-slot');if(hudSlot)hudSlot.innerHTML=hud();
+      syncMusic();
+    }});
+    render();
+  }else{
+    const imm=roleOf(st,p)==='ai';
+    const broke=computePenalty();
+    S.msg=t.wrong[p+':'+m]||t.wrong[p+':*']||(imm?`No effect! The AI is not a legal person, so it cannot be sued or made to pay. The blow passes through to ${st.victim}.`:'Miss. That claim does not fit these facts.');
+    S.ok=false;S.face=imm?'ai':'owl';if(imm)S.aiHit=true;S.phase='result';
+    playAttack({kind:imm?'immune':'miss',p,brokeStreak:broke,onImpact:()=>{
+      S.harm++;
+      const hFill=document.getElementById('harm-fill'),hTxt=document.getElementById('harm-txt');
+      if(hFill)hFill.style.width=(S.harm/st.harmMax*100)+'%';
+      if(hTxt)hTxt.textContent=`${S.harm}/${st.harmMax}`;
+      const ar=document.getElementById('arena');if(ar){ar.dataset.heat='none';ar.dataset.danger=(S.harm>=st.harmMax-1&&S.phase!=='won')?'1':'0'}
+      const hudSlot=document.getElementById('hud-slot');if(hudSlot)hudSlot.innerHTML=hud();
+      syncMusic();
+    }});
+    render();
+  }
+}
+function counter(i){
+  if(S.animating)return;
+  const st=STAGES[S.st],t=st.turns[S.turn],o=t.options[i];
+  if(o.ok){
+    const k=t.kind==='counter'?'shatter':'hit';
+    const rew=computeReward(k);
+    S.ok=true;S.face='owl';S.msg=o.r;S.phase='result';
+    if(t.kind==='counter'){S.loopholes++;if(S.loopholes>=5)award('breaker')}
+    playAttack({kind:k,first:rew.first,quick:rew.quick,boosted:rew.boosted,combo:rew.combo,xpGain:rew.xpGain,feverNow:rew.feverNow,gaugeFull:rew.gaugeFull,onImpact:()=>{
+      S.hp--;SFX.hpTick();
+      const pipsEl=document.getElementById('foe-pips');
+      if(pipsEl){const max=total(st);pipsEl.setAttribute('aria-label',`Harm Beast strength ${S.hp} of ${max}`);pipsEl.innerHTML=Array.from({length:max},(x,i)=>`<i class="${i<S.hp?'':'off'}"></i>`).join('')}
+      const ar=document.getElementById('arena');if(ar)ar.dataset.heat=S.combo>=5?'fever':S.combo>=3?'warm':'none';
+      const hudSlot=document.getElementById('hud-slot');if(hudSlot)hudSlot.innerHTML=hud();
+      syncMusic();
+    }});
+    render();
+  }else{
+    const broke=computePenalty();
+    S.ok=false;S.face=t.minion?t.minion.spr:'unsettled';S.msg=o.r;S.phase='result';
+    playAttack({kind:'miss',brokeStreak:broke,onImpact:()=>{
+      S.harm++;
+      const hFill=document.getElementById('harm-fill'),hTxt=document.getElementById('harm-txt');
+      if(hFill)hFill.style.width=(S.harm/st.harmMax*100)+'%';
+      if(hTxt)hTxt.textContent=`${S.harm}/${st.harmMax}`;
+      const ar=document.getElementById('arena');if(ar){ar.dataset.heat='none';ar.dataset.danger=(S.harm>=st.harmMax-1&&S.phase!=='won')?'1':'0'}
+      const hudSlot=document.getElementById('hud-slot');if(hudSlot)hudSlot.innerHTML=hud();
+      syncMusic();
+    }});
+    render();
+  }
+}
+function lockSplit(){
+  const st=STAGES[S.st],sp=SPLITS[st.id];if(!sp||S.splitLocked)return;
+  S.splitLocked=true;
+  const diff=Math.abs(S.splitGuess-sp.left.actual);
+  let xp=40,gg=10,label='Surprising split!';
+  if(diff<=10){xp=120;gg=25;label='Spot on!';SFX.crit();later(()=>confetti(40))}
+  else if(diff<=20){xp=75;gg=15;label='Close call!';SFX.hit()}
+  else{SFX.blip()}
+  S.splitAward={label,xp,diff};
+  S.gauge=Math.min(100,S.gauge+gg);
+  gain(xp);save();
+  later(()=>floatText(`+${xp} XP`,'xp','#split-card',-10));
+  render();
+}
+function finish(){
+  const st=STAGES[S.st];if(!S.cleared.includes(st.id))S.cleared.push(st.id);
+  st.unlock.forEach(id=>{if(!S.codex.includes(id))S.codex.push(id)});
+  const n=S.misses===0?3:S.misses<=1?2:1;S.lastStars=n;S.stars[st.id]=Math.max(S.stars[st.id]||0,n);S.bonus=n*50;
+  award('first');if(n===3)award('flawless');if(!S.aiHit)award('botproof');
+  if(STAGES.every(s=>S.cleared.includes(s.id)))award('docket');if(starTotal()>=18)award('slam');
+  gain(S.bonus);save();go('verdict');
+}
+function vVerdict(){
+  const st=STAGES[S.st],v=st.verdict,last=st.id==='unsettled',n=S.lastStars||1;
+  app.innerHTML=`<section class="verdict"><div class="scroll"><h2>${esc(v.title)}</h2>
+  <div class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<span class="star${i<=n?' on':''}" style="animation-delay:${i*.28}s">★</span>`).join('')}</div>
+  <p class="small">${esc(st.case)} · ${S.misses===0?'a flawless battle':S.misses+' miss'+(S.misses>1?'es':'')} · battle bonus +${S.bonus} XP</p>
+  <h3>What really happened</h3>${v.what.map(p=>`<p>${esc(p)}</p>`).join('')}
+  <h3>The rule to remember</h3><p class="rule">${esc(v.rule)}</p>
+  <h3>Status</h3><p>${esc(v.status)}</p>
+  ${st.sources.length?`<h3>Sources</h3><ul>${st.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
+  <h3>Codex unlocked</h3><p>${st.unlock.map(id=>esc(CODEX.find(c=>c.id===id).t)).join(', ')}</p></div>
+  <div class="row">${last?'<button class="btn primary" data-act="end">See the answer chart</button><button class="btn ghost" data-act="map">Back to the map</button>':'<button class="btn primary" data-act="map">Back to the map</button>'}<button class="btn ghost" data-act="codex">Codex and trophies</button></div></section>`;
+  later(()=>{for(let i=1;i<=n;i++)setTimeout(SFX.star,280*i)});
+}
+function vCodex(){
+  app.innerHTML=`<section class="codex"><h2>Trophies</h2><p>${S.badges.length} of ${BADGES.length} unlocked.</p>
+  <div class="trophies">${BADGES.map(b=>`<div class="trophy${S.badges.includes(b.id)?'':' locked'}">${sprite('medal')}<b>${esc(b.t)}</b><span>${esc(b.x)}</span></div>`).join('')}</div>
+  <h2>Codex</h2><p>Plain-language entries. Clear battles to unlock more.</p>
+  <div class="entries">${CODEX.map(c=>S.codex.includes(c.id)?`<article class="entry"><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p></article>`:'<article class="entry locked"><h3>???</h3><p>Clear more battles to unlock this entry.</p></article>').join('')}</div>
+  <div class="row"><button class="btn primary" data-act="map">Back to the map</button><button class="btn ghost" data-act="reset" id="reset-btn"><span>Reset progress</span></button></div></section>`;
+}
+function vEnd(){
+  app.innerHTML=`<section class="end"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>The answer chart</h2><p>When AI causes harm, the law looks past the machine to the people and companies behind it. Here is who answers, and when.</p></div></div>
+  <div class="chart" style="margin-top:14px">${CHART.map(c=>`<div class="crow${c.never?' never':''}">${sprite(c.r)}<div><b>${esc(c.w)}</b>${esc(c.when)}</div><div class="ex">${esc(c.ex)}</div></div>`).join('')}</div>
+  <div class="scroll" style="margin-top:14px"><h3 style="margin-top:0">One more rule</h3><p>Contracts move costs between companies. They do not take away the rights of people who never signed them.</p>
+  <h3>Credits</h3><p>Made with Claude, an AI model. Facts checked against court records and news reports as of December 2026. Not legal advice.</p></div>
+  <div class="row"><button class="btn primary" data-act="map">Back to the map</button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button><button class="btn ghost" data-act="codex">Codex and trophies</button></div></section>`;
+  later(()=>confetti(60));
+}
+function curTheme(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==='dark'?'Day':'Night';themeBtn.setAttribute('aria-label','Switch to '+(t==='dark'?'day':'night'))}
+try{const t=localStorage.getItem('wa-theme');setTheme(t||curTheme())}catch(e){setTheme(curTheme())}
+soundUI();
+document.addEventListener('input',e=>{
+  if(e.target&&e.target.id==='split-range'){
+    S.splitGuess=+e.target.value;
+    const lp=document.getElementById('split-l-pct'),rp=document.getElementById('split-r-pct'),bf=document.getElementById('split-bar-l');
+    if(lp)lp.textContent=S.splitGuess+'%';
+    if(rp)rp.textContent=(100-S.splitGuess)+'%';
+    if(bf)bf.style.width=S.splitGuess+'%';
+  }
+});
+document.addEventListener('dblclick',e=>{
+  const m=e.target.closest('.mnode');
+  if(m&&S.screen==='map')startStage(+m.dataset.i);
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+  if(S.animating&&['next','skip-intro','pick','back','move','counter','hint','evidence','verdict','verdict-strike','split-lock','split-next'].includes(a))return;
+  if(!['sound','counter','move','rq','eq','verdict-strike','split-lock','copy-card','png-card'].includes(a))SFX.blip();
+  if(snd.on&&snd.music&&!mus)syncMusic();
+  if(a==='home')go('title');else if(a==='map')go('map');else if(a==='how')go('how');else if(a==='codex')go('codex');else if(a==='end')go('end');else if(a==='card')go('card');
+  else if(a==='theme'){const t=curTheme()==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('wa-theme',t)}catch(err){}}
+  else if(a==='sound'){if(snd.on&&!snd.music){snd.music=true}else if(snd.on){snd.on=false;snd.music=false}else{snd.on=true}soundUI();if(snd.on)SFX.blip()}
+  else if(a==='msel')updateMapSel(+b.dataset.i);
+  else if(a==='stage')startStage(+b.dataset.i);
+  else if(a==='rapid')go('rapid');
+  else if(a==='rapidgo')rapidStart();
+  else if(a==='rq')rapidAnswer(+b.dataset.i);
+  else if(a==='rnext')rapidNext();
+  else if(a==='endless')go('endless');
+  else if(a==='endlessgo')endlessStart();
+  else if(a==='eq')endlessAnswer(+b.dataset.i);
+  else if(a==='enext')endlessNext();
+  else if(a==='copy-card')copyCard();
+  else if(a==='png-card')downloadCardPng();
+  else if(a==='next')next();
+  else if(a==='skip-intro')enterTurn(0);
+  else if(a==='pick'){S.pick=b.dataset.p;render()}
+  else if(a==='back'){S.pick=null;render()}
+  else if(a==='move')choose(S.pick,b.dataset.m);
+  else if(a==='counter')counter(+b.dataset.i);
+  else if(a==='hint'){pauseQuick();S.phase='hint';render()}
+  else if(a==='evidence')openEvidence();
+  else if(a==='close-ev')closeEvidence(true);
+  else if(a==='verdict-strike')useVerdict();
+  else if(a==='split-lock')lockSplit();
+  else if(a==='split-next')enterTurn(S.turn+1);
+  else if(a==='retry')startStage(S.st);
+  else if(a==='verdict')finish();
+  else if(a==='reset'){
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.querySelector('span').textContent='Tap again to confirm reset';setTimeout(()=>{if(b.isConnected){b.dataset.arm='0';b.querySelector('span').textContent='Reset progress'}},4000)}
+    else{try{localStorage.removeItem('wa-save')}catch(err){}Object.assign(S,{xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],mapSel:0,combo:0});go('title')}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(document.getElementById('ev-modal')){
+    if(e.key==='Escape'||e.key==='e'||e.key==='E'){e.preventDefault();SFX.blip();closeEvidence(true)}
+    return;
+  }
+  const spEl=document.getElementById('bsplash');
+  if(spEl&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();spEl.remove();return}
+  if(S.animating)return;
+  const ae=document.activeElement;
+  if(ae&&ae.id==='split-range'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+  if(S.screen==='map'){
+    if(e.key==='ArrowLeft'){e.preventDefault();SFX.blip();updateMapSel(S.mapSel-1,true);return}
+    if(e.key==='ArrowRight'){e.preventDefault();SFX.blip();updateMapSel(S.mapSel+1,true);return}
+    if(e.key>='1'&&e.key<='6'){e.preventDefault();SFX.blip();updateMapSel(+e.key-1,true);return}
+  }
+  if(e.key>='1'&&e.key<='5'){
+    const btn=app.querySelector(`[data-key="${e.key}"]`);
+    if(btn&&!btn.disabled){e.preventDefault();btn.click()}
+    return;
+  }
+  if(e.key==='Enter'||e.key===' '){
+    const lv=fxl.querySelector('.lvl');
+    if(lv){e.preventDefault();lv.remove();return}
+    if(tw&&S.screen==='battle'){
+      e.preventDefault();
+      const st=STAGES[S.st],t=st.turns[S.turn];
+      finishTyping(text(st,t).t);
+      return;
+    }
+    if(!ae||!['BUTTON','A','INPUT','TEXTAREA','SELECT'].includes(ae.tagName)){
+      const p=app.querySelector('.btn.primary');
+      if(p&&!p.disabled){e.preventDefault();p.click()}
+    }
+    return;
+  }
+  if(e.key==='Escape'||e.key==='Backspace'){
+    if(S.screen==='battle'&&S.phase==='turn'&&S.pick){
+      const bk=app.querySelector('[data-act="back"]');
+      if(bk&&!bk.disabled){e.preventDefault();bk.click()}
+    }
+    return;
+  }
+  if(e.key==='s'||e.key==='S'){
+    if(S.screen==='battle'&&S.phase==='intro'){
+      const sk=app.querySelector('[data-act="skip-intro"]');
+      if(sk&&!sk.disabled){e.preventDefault();sk.click()}
+    }
+    return;
+  }
+  if(e.key==='h'||e.key==='H'){
+    if(S.screen==='battle'&&S.phase==='turn'){
+      const h=app.querySelector('[data-act="hint"]');
+      if(h&&!h.disabled){e.preventDefault();h.click()}
+    }
+    return;
+  }
+  if(e.key==='e'||e.key==='E'){
+    if(S.screen==='battle'&&S.phase==='turn'){
+      const ev=app.querySelector('[data-act="evidence"]');
+      if(ev&&!ev.disabled){e.preventDefault();ev.click()}
+    }
+    return;
+  }
+  if(e.key==='v'||e.key==='V'){
+    if(S.screen==='battle'&&S.phase==='turn'){
+      const v=app.querySelector('[data-act="verdict-strike"]');
+      if(v&&!v.disabled){e.preventDefault();v.click()}
+    }
+    return;
+  }
+  if(e.key==='m'||e.key==='M'){
+    const s=document.getElementById('snd');
+    if(s){e.preventDefault();s.click()}
+  }
+});
+const start=d=>{if(d&&d.screen)Object.assign(S,d);render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
