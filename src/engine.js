@@ -63,8 +63,10 @@ function desiredTrack(){
   if(!snd.on||!snd.music||document.hidden)return'none';
   if(S.screen==='rapid'){if(R&&R.phase==='done')return'verdict';if(R&&R.phase==='q'&&R.left<10000)return'danger';return'rapid'}
   if(S.screen==='endless'){if(E&&E.phase==='done')return'verdict';if(E&&E.hearts===1)return'danger';if(E&&E.streak>=5)return'fever';return'battle'}
+  if(S.screen==='daily'){if(D&&D.phase==='done')return'verdict';if(D&&D.grid.filter(x=>x==='R').length>=2)return'danger';return'battle'}
   if(S.screen==='battle'){if(S.phase==='won')return'verdict';if(S.phase==='intro')return'map';if(S.harm>=S.harmMax-1&&S.phase==='turn')return'danger';if(S.combo>=5)return'fever';return'battle'}
   if(S.screen==='verdict'||S.screen==='end'||S.screen==='card')return'verdict';
+  if(S.screen==='practice')return'map';
   return'map';
 }
 function syncMusic(){
@@ -86,7 +88,7 @@ function syncMusic(){
 }
 document.addEventListener('visibilitychange',syncMusic);
 function soundUI(){
-  const a=document.getElementById('snd'),l=!snd.on?'Muted':snd.music?'Music on':'Sound on';
+  const a=document.getElementById('snd'),l=!snd.on?'Mute':snd.music?'Music':'SFX';
   a.textContent=l;a.setAttribute('aria-label',l+'. Press M or click to switch between sound, sound with music, and muted.');
   try{localStorage.setItem('wa-snd',JSON.stringify(snd))}catch(e){}
   syncMusic();
@@ -251,22 +253,34 @@ function playAttack(cfg){
 }
 
 let S={screen:'title',st:0,turn:0,line:0,hp:0,harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,combo:0,lastStars:0,bonus:0,
-xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],
-mapSel:0,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
+xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,dailyStreak:0,dailyLast:'',dailyToday:null,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],
+mapSel:0,codexTab:'codex',chal:null,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
 quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false};
-const KEEP=['xp','bestCombo','loopholes','quicks','rapidBest','endlessBest','gauge','stars','badges','cleared','codex'];
-try{const d=JSON.parse(localStorage.getItem('wa-save')||'{}');KEEP.forEach(k=>{const v=d[k];if(v===undefined||v===null)return;if(Array.isArray(S[k])){if(Array.isArray(v))S[k]=k==='codex'?[...new Set([...S.codex,...v])]:v}else if(typeof v===typeof S[k])S[k]=v})}catch(e){}
+const KEEP=['xp','bestCombo','loopholes','quicks','rapidBest','endlessBest','dailyStreak','dailyLast','dailyToday','gauge','stars','badges','cleared','codex'];
+function hashSeed(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function seededShuffle(a,rng){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+function dateKey(offsetDays){const d=new Date();if(offsetDays)d.setDate(d.getDate()+offsetDays);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function randSeed(){return Math.random().toString(36).slice(2,7).replace(/[^a-z0-9]/g,'0').padEnd(5,'0')}
+try{const d=JSON.parse(localStorage.getItem('wa-save')||'{}');KEEP.forEach(k=>{const v=d[k];if(v===undefined||v===null)return;if(k==='dailyToday'){if(v&&typeof v.date==='string'&&Array.isArray(v.grid)&&v.date===dateKey(0))S.dailyToday=v;return}if(Array.isArray(S[k])){if(Array.isArray(v))S[k]=k==='codex'?[...new Set([...S.codex,...v])]:v}else if(typeof v===typeof S[k])S[k]=v})}catch(e){}
 const firstOpen=STAGES.findIndex(s=>!S.cleared.includes(s.id));
 S.mapSel=firstOpen>=0?firstOpen:0;
 function save(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('wa-save',JSON.stringify(o))}catch(e){}}
 let fx=null,tw=0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function go(s){clearBattleTimers();if(s!=='rapid'){clearInterval(rt);if(R&&R.phase!=='done')R=null}if(s!=='endless'&&E&&E.phase!=='done')E=null;S.screen=s;render();window.scrollTo(0,0);syncMusic()}
-function render(){({title:vTitle,how:vHow,map:vMap,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,card:vCard}[S.screen]||vTitle)();flush();syncMusic()}
+function go(s){clearBattleTimers();if(s!=='rapid'){clearInterval(rt);if(R&&R.phase!=='done')R=null}if(s!=='endless'&&E&&E.phase!=='done')E=null;if(s!=='daily'&&D&&D.phase!=='done')D=null;S.screen=s;render();window.scrollTo(0,0);syncMusic()}
+function render(){({title:vTitle,how:vHow,map:vMap,practice:vPractice,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,daily:vDaily,chal:vChal,card:vCard}[S.screen]||vTitle)();updateNav();flush();syncMusic()}
+function updateNav(){
+  const nav=['map','battle','verdict','end'].includes(S.screen)?'map':['practice','daily','rapid','endless','chal'].includes(S.screen)?'practice':['codex','card'].includes(S.screen)?'codex':'';
+  document.querySelectorAll('.top nav [data-nav]').forEach(el=>{const on=el.dataset.nav===nav;el.classList.toggle('active',on);on?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current')});
+}
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const starTotal=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
 function hud(){
   const l=levelOf(S.xp);
+  if(S.screen!=='battle'){
+    return `<div class="hud"><span class="lv">Lv ${l} · ${RANKS[l-1]}</span><span class="xpbar" role="img" aria-label="${S.xp} XP, ${xpPct(S.xp)}% of the way to the next level"><i style="width:${xpPct(S.xp)}%"></i></span><span>${S.xp} XP</span></div>`;
+  }
   const g=Math.min(100,Math.max(0,S.gauge||0));
   const comboEl=S.combo>=2?`<span class="combo${S.combo>=5?' fever':''}">${S.combo>=5?`FEVER x${S.combo}!`:`Combo x${S.combo}`}</span>`:'';
   const gEl=`<span class="vgauge${g>=100?' ready':''}" title="Verdict Gauge: charges on right answers; use at 100% in battle"><i style="width:${g}%"></i><span>${g>=100?'⚖ READY!':`⚖ ${g}%`}</span></span>`;
@@ -344,39 +358,49 @@ function useVerdict(){
 /* Rapid Docket: a timed lightning round */
 let R=null,rt=0;
 const RT=60000;
-function pool(){
+function pool(rng,allStages){
+  const sh=rng?(a=>seededShuffle(a,rng)):shuffle;
+  const pickRand=rng?rng:(()=>Math.random());
   const q=[];
-  STAGES.filter(st=>S.cleared.includes(st.id)).forEach(st=>st.turns.forEach(t=>{
-    if(t.options){const ok=t.options.find(o=>o.ok);q.push({c:st.name,s:t.minion?t.minion.spr:st.beast.spr,q:t.say,opts:shuffle(t.options.map(o=>({t:o.t,ok:!!o.ok}))),why:ok.r});return}
-    const rights=[].concat(t.right),r=rights[Math.floor(Math.random()*rights.length)];
+  const src=allStages?STAGES:STAGES.filter(st=>S.cleared.includes(st.id));
+  src.forEach(st=>st.turns.forEach(t=>{
+    if(t.options){const ok=t.options.find(o=>o.ok);q.push({c:st.name,s:t.minion?t.minion.spr:st.beast.spr,q:t.say,opts:sh(t.options.map(o=>({t:o.t,ok:!!o.ok}))),why:ok.r});return}
+    const rights=[].concat(t.right),r=rights[Math.floor(pickRand()*rights.length)];
     const isR=(p,m)=>rights.some(x=>x.p===p&&x.m===m),d=[];
     Object.keys(t.moves).forEach(p=>t.moves[p].forEach(m=>{if(!isR(p,m))d.push({t:st.labels[p]+' · '+MOVES[m].n,ok:false})}));
-    q.push({c:st.name,s:st.beast.spr,q:t.say+(t.need>1?' Pick one of them.':''),opts:shuffle([{t:st.labels[r.p]+' · '+MOVES[r.m].n,ok:true},...shuffle(d).slice(0,3)]),why:r.t});
+    q.push({c:st.name,s:st.beast.spr,q:t.say+(t.need>1?' Pick one of them.':''),opts:sh([{t:st.labels[r.p]+' · '+MOVES[r.m].n,ok:true},...sh(d).slice(0,3)]),why:r.t});
   }));
-  return shuffle(q);
+  return sh(q);
 }
-function rapidStart(){clearInterval(rt);R={pool:pool(),i:0,score:0,streak:0,best:0,left:RT,last:performance.now(),phase:'q',pick:-1,lock:false,xp:0,rec:false};SFX.start();later(()=>banner('Go!'));go('rapid');
+function rapidStart(chal){clearInterval(rt);const seed=chal?chal.seed:randSeed();const rng=mulberry32(hashSeed('r-'+seed));R={pool:pool(rng,!!chal),rng,seed,chal:chal||null,i:0,score:0,streak:0,best:0,left:RT,last:performance.now(),phase:'q',pick:-1,lock:false,xp:0,rec:false,chalWon:false};SFX.start();later(()=>banner(chal?`Beat ${chal.target}!`:'Go!'));go('rapid');
   rt=setInterval(()=>{if(!R||R.phase!=='q')return;const n=performance.now();R.left-=n-R.last;R.last=n;const b=document.querySelector('.timer i'),s=document.getElementById('secs');
   if(b){b.style.width=Math.max(0,R.left/RT*100)+'%';b.parentNode.classList.toggle('low',R.left<10000)}if(s)s.textContent=Math.max(0,Math.ceil(R.left/1000))+'s';syncMusic();if(R.left<=0&&!R.lock)rapidEnd()},100)}
 function rapidAnswer(i){
   if(!R||R.phase!=='q'||R.lock)return;const q=R.pool[R.i];if(!q||!q.opts[i])return;const o=q.opts[i];R.pick=i;
   if(o.ok){R.score++;R.streak++;R.best=Math.max(R.best,R.streak);R.left=Math.min(RT,R.left+2000);R.lock=true;
     later(()=>{(R.streak>=3?SFX.crit:SFX.hit)();burst('.rcard .face svg',['#ffd23f','#5ff2c8','#ffffff']);floatText('+1','xp','.rcard .face',-10);if(R.streak>=2)floatText(`Streak x${R.streak}`,'combo','.rcard .face',24);floatText('+2s','quick','.timer',0)});
-    render();setTimeout(()=>{if(!R)return;R.lock=false;R.pick=-1;R.i++;if(R.i>=R.pool.length){R.pool=pool();R.i=0}if(R.left<=0)rapidEnd();else render()},520)}
+    render();setTimeout(()=>{if(!R)return;R.lock=false;R.pick=-1;R.i++;if(R.i>=R.pool.length){R.pool=pool(R.rng,!!R.chal);R.i=0}if(R.left<=0)rapidEnd();else render()},520)}
   else{R.streak=0;R.left-=3000;R.phase='why';later(()=>{SFX.miss();flash('#ff5a5f');floatText('-3s','miss','.timer',0)});render()}
 }
-function rapidNext(){if(!R)return;R.phase='q';R.pick=-1;R.i++;if(R.i>=R.pool.length){R.pool=pool();R.i=0}R.last=performance.now();if(R.left<=0)rapidEnd();else render()}
-function rapidEnd(){clearInterval(rt);if(!R)return;R.phase='done';R.xp=R.score*25+R.best*10;R.rec=R.score>S.rapidBest&&R.score>0;S.rapidBest=Math.max(S.rapidBest,R.score);if(R.score>=10)award('rapid10');gain(R.xp);save();
-  later(()=>{SFX.win();if(R&&R.rec){confetti(70);banner('New record!')}});render()}
+function rapidNext(){if(!R)return;R.phase='q';R.pick=-1;R.i++;if(R.i>=R.pool.length){R.pool=pool(R.rng,!!R.chal);R.i=0}R.last=performance.now();if(R.left<=0)rapidEnd();else render()}
+function rapidEnd(){clearInterval(rt);if(!R)return;R.phase='done';R.chalWon=!!(R.chal&&R.score>R.chal.target);R.xp=R.score*25+R.best*10+(R.chalWon?75:0);R.rec=R.score>S.rapidBest&&R.score>0;S.rapidBest=Math.max(S.rapidBest,R.score);if(R.score>=10)award('rapid10');gain(R.xp);save();
+  later(()=>{SFX.win();if(R&&(R.rec||R.chalWon)){confetti(70);banner(R.chalWon?'CHALLENGE WON!':'New record!')}});render()}
+function chalResultHtml(ch,score){
+  if(!ch)return'';
+  if(score>ch.target)return `<p><span class="chal-pill win">YOU BEAT THE CHALLENGE! (+75 XP)</span></p>`;
+  if(score===ch.target)return `<p><span class="chal-pill">TIED THE CHALLENGE! (Target: ${ch.target})</span></p>`;
+  return `<p><span class="chal-pill lose">TARGET: ${ch.target} · TRY AGAIN!</span></p>`;
+}
 function vRapid(){
   if(!R){app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite('medal')}</div><div><h2>Rapid Docket</h2><p>60 seconds on the clock. Each right answer adds a point and 2 seconds. A wrong answer costs 3 seconds, and the clock stops while you read why. Questions come from the battles you have cleared.</p><p class="small">Best score: ${S.rapidBest}</p></div></div>
-    <div class="row"><button class="btn primary" data-act="rapidgo">Start the clock</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;return}
-  if(R.phase==='done'){app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${R.rec?'New record!':'Time is up!'}</h2>
+    <div class="row"><button class="btn primary" data-act="rapidgo">Start the clock</button><button class="btn ghost" data-act="practice">Back to Practice</button></div></section>`;return}
+  if(R.phase==='done'){app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${R.chalWon?'Challenge won!':R.rec?'New record!':'Time is up!'}</h2>
+    ${chalResultHtml(R.chal,R.score)}
     <p class="rule">Score: ${R.score}</p><p>Best streak: x${R.best} · Personal best: ${S.rapidBest}</p><p>+${R.xp} XP</p></div>
-    <div class="row"><button class="btn primary" data-act="rapidgo">Play again</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;live.textContent=`Time is up. Score ${R.score}.`;return}
+    <div class="row">${R.chal?'<button class="btn primary" data-act="rapid-rematch"><span>Rematch</span></button>':'<button class="btn primary" data-act="rapidgo"><span>Play again</span></button>'}<button class="btn" data-act="copy-chal" id="copy-chal-btn"><span>Challenge a friend</span></button><button class="btn ghost" data-act="practice"><span>Back to Practice</span></button></div></section>`;live.textContent=`Time is up. Score ${R.score}.`;return}
   const q=R.pool[R.i];if(!q){R.phase='done';return vRapid()}
   const cls=k=>R.pick<0?'':q.opts[k].ok?' right':(k===R.pick?' wrong':'');
-  app.innerHTML=`<section class="rapid">${hud()}<div class="rtop"><span>Score ${R.score}</span><span>${R.streak>=2?`<span class="combo${R.streak>=5?' fever':''}">Streak x${R.streak}</span>`:''}</span><span id="secs">${Math.max(0,Math.ceil(R.left/1000))}s</span>
+  app.innerHTML=`<section class="rapid">${hud()}<div class="rtop"><span>Score ${R.score}</span>${R.chal?`<span class="chal-pill">Target: ${R.chal.target}</span>`:''}<span>${R.streak>=2?`<span class="combo${R.streak>=5?' fever':''}">Streak x${R.streak}</span>`:''}</span><span id="secs">${Math.max(0,Math.ceil(R.left/1000))}s</span>
     <div class="timer${R.left<10000?' low':''}"><i style="width:${Math.max(0,R.left/RT*100)}%"></i></div></div>
     <div class="win box rcard"><div class="face">${sprite(q.s)}</div><div><p class="small">${esc(q.c)}</p><p class="rq">${esc(q.q)}</p></div></div>
     <div class="cmd">${q.opts.map((o,k)=>`<button class="btn${cls(k)}" data-act="rq" data-i="${k}" data-key="${k+1}"${R.pick>=0?' aria-disabled="true"':''}><span>${esc(o.t)}</span><kbd class="keycap">${k+1}</kbd></button>`).join('')}</div>
@@ -384,20 +408,24 @@ function vRapid(){
   live.textContent=R.phase==='why'?'Not quite. '+q.why:q.q;
 }
 
-/* New Cases: Endless survival mode on original hypotheticals */
+/* New Cases: Endless survival mode on 24 hypotheticals */
 let E=null;
 function pickHypo(){
   const wantLoop=(E.count%3===2);
   let avail=HYPOS.filter(h=>!E.used.includes(h.id)&&h.loophole===wantLoop);
   if(!avail.length)avail=HYPOS.filter(h=>h.loophole===wantLoop);
-  const h=avail[Math.floor(Math.random()*avail.length)];
+  const rng=E.rng||Math.random;
+  const h=avail[Math.floor(rng()*avail.length)];
   if(!E.used.includes(h.id))E.used.push(h.id);
-  E.cur={...h,opts:shuffle(h.opts.map(o=>({...o})))};
+  const opts=seededShuffle(h.opts.map(o=>({...o})),rng);
+  E.cur={...h,opts};
   if(wantLoop)later(()=>{SFX.objection();banner('LOOPHOLE WAVE!')});
 }
-function endlessStart(){
-  E={hearts:3,maxHearts:3,score:0,streak:0,best:0,count:0,phase:'q',pick:-1,lock:false,used:[],cur:null,xp:0,rec:false};
-  pickHypo();SFX.start();later(()=>banner('New Cases!'));go('endless');
+function endlessStart(chal){
+  const seed=chal?chal.seed:randSeed();
+  const rng=mulberry32(hashSeed('e-'+seed));
+  E={hearts:3,maxHearts:3,seed,rng,chal:chal||null,score:0,streak:0,best:0,count:0,phase:'q',pick:-1,lock:false,used:[],cur:null,xp:0,rec:false,chalWon:false};
+  pickHypo();SFX.start();later(()=>banner(chal?`Beat ${chal.target}!`:'New Cases!'));go('endless');
 }
 function endlessAnswer(i){
   if(!E||E.phase!=='q'||E.lock)return;
@@ -428,25 +456,29 @@ function endlessNext(){
 }
 function endlessEnd(){
   if(!E)return;
-  E.phase='done';E.xp=E.score*30+E.best*15;
+  E.phase='done';
+  E.chalWon=!!(E.chal&&E.score>E.chal.target);
+  E.xp=E.score*30+E.best*15+(E.chalWon?75:0);
   E.rec=E.score>(S.endlessBest||0)&&E.score>0;
   S.endlessBest=Math.max(S.endlessBest||0,E.score);
   gain(E.xp);save();
-  later(()=>{SFX.win();if(E&&E.rec){confetti(70);banner('New record!')}});
+  later(()=>{SFX.win();if(E&&(E.rec||E.chalWon)){confetti(70);banner(E.chalWon?'CHALLENGE WON!':'New record!')}});
   render();
 }
 function vEndless(){
-  if(!E){app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite('unsettled')}</div><div><h2>New Cases</h2><p>Apply the legal rules to 12 fresh hypothetical AI-harm scenarios. You have 3 hearts. Every 3rd case brings a Loophole Wave for bonus Verdict Gauge charge.</p><p class="small">All scenarios here are fictional practice cases (not real lawsuits). Best score: ${S.endlessBest||0}</p></div></div>
-    <div class="row"><button class="btn primary" data-act="endlessgo">Start survival</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;return}
-  if(E.phase==='done'){app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${E.rec?'New record!':'Docket closed!'}</h2>
+  if(!E){app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite('unsettled')}</div><div><h2>New Cases</h2><p>Apply the legal rules to 24 fresh hypothetical AI-harm scenarios. You have 3 hearts. Every 3rd case brings a Loophole Wave for bonus Verdict Gauge charge.</p><p class="small">All scenarios here are fictional practice cases (not real lawsuits). Best score: ${S.endlessBest||0}</p></div></div>
+    <div class="row"><button class="btn primary" data-act="endlessgo">Start survival</button><button class="btn ghost" data-act="practice">Back to Practice</button></div></section>`;return}
+  if(E.phase==='done'){app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${E.chalWon?'Challenge won!':E.rec?'New record!':'Docket closed!'}</h2>
+    ${chalResultHtml(E.chal,E.score)}
     <p class="rule">Cases cleared: ${E.score}</p><p>Best streak: x${E.best} · Personal best: ${S.endlessBest||0}</p><p>+${E.xp} XP</p></div>
-    <div class="row"><button class="btn primary" data-act="endlessgo">Play again</button><button class="btn ghost" data-act="card">Advocate Card</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;live.textContent=`Run finished. Cases cleared: ${E.score}.`;return}
+    <div class="row">${E.chal?'<button class="btn primary" data-act="endless-rematch"><span>Rematch</span></button>':'<button class="btn primary" data-act="endlessgo"><span>Play again</span></button>'}<button class="btn" data-act="copy-chal" id="copy-chal-btn"><span>Challenge a friend</span></button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button><button class="btn ghost" data-act="practice"><span>Back to Practice</span></button></div></section>`;live.textContent=`Run finished. Cases cleared: ${E.score}.`;return}
   const q=E.cur;if(!q){E.phase='done';return vEndless()}
   const cls=k=>E.pick<0?'':q.opts[k].ok?' right':(k===E.pick?' wrong':'');
   const heartsHtml=Array.from({length:E.maxHearts},(_,idx)=>`<span class="heart${idx<E.hearts?'':' lost'}" aria-hidden="true">${idx<E.hearts?'♥':'♡'}</span>`).join('');
   app.innerHTML=`<section class="rapid">${hud()}
     <div class="rtop">
       <span>Cases ${E.score}</span>
+      ${E.chal?`<span class="chal-pill">Target: ${E.chal.target}</span>`:''}
       <span>${E.streak>=2?`<span class="combo${E.streak>=5?' fever':''}">${E.streak>=5?`FEVER x${E.streak}!`:`Streak x${E.streak}`}</span>`:''}</span>
       <span class="hearts" role="img" aria-label="${E.hearts} of ${E.maxHearts} hearts left">${heartsHtml}</span>
     </div>
@@ -460,15 +492,136 @@ function vEndless(){
   live.textContent=E.phase==='why'?'Not quite. '+q.why:q.q;
 }
 
+/* Daily Docket: Wordle-style daily 5-case challenge */
+let D=null;
+function dailyDeck(dateStr){
+  const rng=mulberry32(hashSeed('wa-daily-'+dateStr));
+  const regs=seededShuffle(HYPOS.filter(h=>!h.loophole),rng).slice(0,4);
+  const loop=seededShuffle(HYPOS.filter(h=>h.loophole),rng)[0];
+  return[...regs,loop].map(h=>({...h,opts:seededShuffle(h.opts.map(o=>({...o})),rng)}));
+}
+function dailyStart(practice){
+  const dt=dateKey(0);
+  D={date:dt,deck:dailyDeck(dt),i:0,score:0,grid:[],phase:'q',pick:-1,lock:false,practice:!!practice,xp:0};
+  SFX.start();later(()=>banner(practice?'Daily Practice!':'Daily Docket!'));go('daily');
+}
+function dailyAnswer(idx){
+  if(!D||D.phase!=='q'||D.lock)return;
+  const q=D.deck[D.i],o=q&&q.opts[idx];if(!o)return;
+  D.pick=idx;
+  if(o.ok){
+    D.score++;D.grid.push('G');D.lock=true;
+    later(()=>{(q.loophole?SFX.shatter:SFX.hit)();burst('.dcard .face svg',['#ffd23f','#5ff2c8','#ffffff'],18);floatText('+1','xp','.dcard .face',-10)});
+    render();
+    setTimeout(()=>{if(!D)return;D.lock=false;D.pick=-1;D.i++;if(D.i>=D.deck.length)dailyEnd();else{if(D.i===4)later(()=>{SFX.objection();banner('LOOPHOLE FINALE!')});render()}},560);
+  }else{
+    D.grid.push('R');D.phase='why';
+    later(()=>{SFX.miss();flash('#ff5a5f')});
+    render();
+  }
+}
+function dailyNext(){
+  if(!D)return;
+  D.phase='q';D.pick=-1;D.i++;
+  if(D.i>=D.deck.length)dailyEnd();
+  else{if(D.i===4)later(()=>{SFX.objection();banner('LOOPHOLE FINALE!')});render()}
+}
+function dailyEnd(){
+  if(!D)return;
+  D.phase='done';
+  if(!D.practice&&(!S.dailyToday||S.dailyToday.date!==D.date)){
+    D.xp=D.score*35+(D.score===5?75:0);
+    const yest=dateKey(-1);
+    S.dailyStreak=(S.dailyLast===yest)?(S.dailyStreak||0)+1:1;
+    S.dailyLast=D.date;
+    S.dailyToday={date:D.date,score:D.score,grid:D.grid.slice()};
+    gain(D.xp);save();
+  }else{
+    D.xp=D.score*15;gain(D.xp);save();
+  }
+  later(()=>{SFX.win();if(D.score===5){confetti(70);banner('5/5 PERFECT!')}});
+  render();
+}
+function dailyGridHtml(grid,cur){
+  return `<div class="dgrid" role="img" aria-label="Daily progress">${[0,1,2,3,4].map(k=>{
+    const v=grid[k],cls=v==='G'?' g':v==='R'?' r':(k===cur?' cur':'');
+    return `<span class="dtile${cls}">${v==='G'?'✓':v==='R'?'✕':(k+1)}</span>`;
+  }).join('')}</div>`;
+}
+function vDaily(){
+  const dt=dateKey(0),saved=(S.dailyToday&&S.dailyToday.date===dt)?S.dailyToday:null;
+  if(!D){
+    if(saved){
+      app.innerHTML=`<section class="rapid"><div class="scroll"><h2>Daily Docket · ${esc(dt)}</h2>
+        ${dailyGridHtml(saved.grid,-1)}
+        <p class="rule">Today's score: ${saved.score}/5</p><p>Daily streak: ${S.dailyStreak||0}</p></div>
+        <div class="row"><button class="btn primary" data-act="copy-daily" id="copy-daily-btn"><span>Copy daily grid</span></button><button class="btn" data-act="daily-practice"><span>Practice replay</span></button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button><button class="btn ghost" data-act="practice"><span>Back to Practice</span></button></div></section>`;
+      return;
+    }
+    app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>Daily Docket · ${esc(dt)}</h2><p>5 fresh cases, ending with a Loophole Finale. Everyone opening the game today gets the exact same 5 cases.</p><p class="small">All 5 are fictional practice cases (not real lawsuits). Daily streak: ${S.dailyStreak||0}</p></div></div>
+      <div class="row"><button class="btn primary" data-act="dailygo"><span>Start Daily Docket</span></button><button class="btn ghost" data-act="practice"><span>Back to Practice</span></button></div></section>`;
+    return;
+  }
+  if(D.phase==='done'){
+    app.innerHTML=`<section class="rapid"><div class="scroll"><h2>${D.practice?'Daily practice done!':`Daily Docket · ${esc(D.date)}`}</h2>
+      ${dailyGridHtml(D.grid,-1)}
+      <p class="rule">Score: ${D.score}/5</p><p>Daily streak: ${S.dailyStreak||0} · +${D.xp} XP</p></div>
+      <div class="row"><button class="btn primary" data-act="copy-daily" id="copy-daily-btn"><span>Copy daily grid</span></button><button class="btn" data-act="daily-practice"><span>Practice replay</span></button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button><button class="btn ghost" data-act="practice"><span>Back to Practice</span></button></div></section>`;
+    live.textContent=`Daily Docket finished. Score ${D.score} of 5.`;return;
+  }
+  const q=D.deck[D.i];if(!q){dailyEnd();return}
+  const cls=k=>D.pick<0?'':q.opts[k].ok?' right':(k===D.pick?' wrong':'');
+  app.innerHTML=`<section class="rapid">${hud()}
+    <div class="rtop"><span>Daily #${D.i+1}/5 · ${esc(D.date)}</span><span>Streak ${S.dailyStreak||0}</span></div>
+    ${dailyGridHtml(D.grid,D.i)}
+    <div class="win box dcard"><div class="face">${sprite(q.spr)}</div><div>
+      <span class="hypo-pill${q.loophole?' loop':''}">${q.loophole?'Loophole Finale · ':''}Hypothetical case (not a real lawsuit)</span>
+      <p class="small">${esc(q.title)} · ${esc(q.tag)}</p>
+      <p class="rq">${esc(q.q)}</p>
+    </div></div>
+    <div class="cmd">${q.opts.map((o,k)=>`<button class="btn${cls(k)}" data-act="dq" data-i="${k}" data-key="${k+1}"${D.pick>=0?' aria-disabled="true"':''}><span>${esc(o.t)}</span><kbd class="keycap">${k+1}</kbd></button>`).join('')}</div>
+    ${D.phase==='why'?`<div class="win box"><div class="face">${sprite('owl')}</div><p>${esc(q.why)}</p></div><div class="row"><button class="btn primary" data-act="dnext">${D.i+1<D.deck.length?'Next case':'See daily score'}</button></div>`:''}</section>`;
+  live.textContent=D.phase==='why'?'Not quite. '+q.why:q.q;
+}
+function copyWithFeedback(txt,btnId,idleText,okText){
+  const done=()=>{SFX.badge();const b=document.getElementById(btnId);if(b){b.querySelector('span').textContent=okText;setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent=idleText},2200)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done()})}
+  else{fallbackCopy(txt);done()}
+}
+function copyDaily(){
+  const src=(D&&D.phase==='done'&&!D.practice)?D:(S.dailyToday&&S.dailyToday.date===dateKey(0))?S.dailyToday:D;
+  if(!src)return;
+  const emojis=src.grid.map(x=>x==='G'?'🟩':'🟥').join('');
+  const txt=`Who Answers? | Daily Docket ${src.date||dateKey(0)}\n${emojis} ${src.score}/5 (Streak: ${S.dailyStreak||0})\nhttps://who-answers-production.up.railway.app/?daily=1`;
+  copyWithFeedback(txt,'copy-daily-btn','Copy daily grid','Copied!');
+}
+function copyChal(){
+  const isR=(S.screen==='rapid'&&R);
+  const obj=isR?R:E;if(!obj)return;
+  const m=isR?'r':'e',name=isR?'Rapid Docket':'New Cases';
+  const txt=`Can you beat my score of ${obj.score} in Who Answers? (${name})\nPlay the exact same case order:\nhttps://who-answers-production.up.railway.app/?c=${m}-${obj.seed}-${obj.score}`;
+  copyWithFeedback(txt,'copy-chal-btn','Challenge a friend','Link copied!');
+}
+function vChal(){
+  const ch=S.chal;if(!ch){go('title');return}
+  const name=ch.mode==='r'?'Rapid Docket':'New Cases';
+  app.innerHTML=`<section class="rapid"><div class="win howbox"><div class="face">${sprite(ch.mode==='r'?'medal':'unsettled')}</div><div>
+    <span class="chal-pill">HEAD-TO-HEAD CHALLENGE</span>
+    <h2 style="margin-top:8px">${name}</h2>
+    <p>A friend challenged you to beat their score using the exact same seeded case order.</p>
+    <p class="rule">Target to beat: ${ch.target}</p>
+  </div></div>
+  <div class="row"><button class="btn primary" data-act="accept-chal"><span>Accept challenge</span></button><button class="btn ghost" data-act="home"><span>Back to title</span></button></div></section>`;
+}
+
 /* Shareable Advocate Card with sprite-drawn PNG badge */
 function drawSprCanvas(g,name,ox,oy,px){
   const d=SPR[name];if(!d)return;
   d.px.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.'){g.fillStyle=d.p[ch]||'#f0f';g.fillRect(ox+x*px,oy+y*px,px,px)}}});
 }
-function vCard(){
+function cardHtml(){
   const l=levelOf(S.xp),rank=RANKS[l-1],stars=starTotal(),trophies=S.badges.length;
-  app.innerHTML=`<section class="card-view">
-    <div class="win adv-card" id="adv-card">
+  return `<div class="win adv-card" id="adv-card">
       <div class="adv-head">
         <div style="display:flex;align-items:center;gap:12px">${sprite('medal')}<div><h2>WHO ANSWERS?</h2><small>ADVOCATE LICENSE</small></div></div>
         ${sprite('owl')}
@@ -478,29 +631,21 @@ function vCard(){
       <div class="adv-stats">
         <div class="adv-stat"><small>Stars</small><b>${stars}/18</b></div>
         <div class="adv-stat"><small>Trophies</small><b>${trophies}/${BADGES.length}</b></div>
-        <div class="adv-stat"><small>Best Combo</small><b>x${S.bestCombo}</b></div>
+        <div class="adv-stat"><small>Best / Daily</small><b>x${S.bestCombo} · ${S.dailyStreak||0}d</b></div>
         <div class="adv-stat"><small>Rapid / New Cases</small><b>${S.rapidBest} / ${S.endlessBest||0}</b></div>
       </div>
     </div>
     <div class="row">
       <button class="btn primary" data-act="copy-card" id="copy-card-btn"><span>Copy scorecard</span></button>
       <button class="btn" data-act="png-card" id="png-card-btn"><span>Save PNG badge</span></button>
-      <button class="btn ghost" data-act="map"><span>Back to the map</span></button>
-    </div>
-  </section>`;
+    </div>`;
 }
+function vCard(){S.codexTab='card';vCodex()}
 function copyCard(){
   const l=levelOf(S.xp);
   const row=STAGES.map(s=>{const n=S.stars[s.id]||0;return n?'★'.repeat(n)+'☆'.repeat(3-n):'☆☆☆'}).join(' ');
-  const txt=`Who Answers? | Lv ${l} ${RANKS[l-1]}\nCases: ${row} (${starTotal()}/18)\nTrophies: ${S.badges.length}/${BADGES.length} | Best combo: x${S.bestCombo}\nRapid Docket: ${S.rapidBest} | New Cases: ${S.endlessBest||0}\nhttps://who-answers-production.up.railway.app/`;
-  const done=()=>{
-    SFX.badge();
-    const b=document.getElementById('copy-card-btn');
-    if(b){b.querySelector('span').textContent='Copied!';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Copy scorecard'},2200)}
-  };
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done()});
-  }else{fallbackCopy(txt);done()}
+  const txt=`Who Answers? | Lv ${l} ${RANKS[l-1]}\nCases: ${row} (${starTotal()}/18)\nTrophies: ${S.badges.length}/${BADGES.length} | Best combo: x${S.bestCombo} | Daily streak: ${S.dailyStreak||0}\nRapid Docket: ${S.rapidBest} | New Cases: ${S.endlessBest||0}\nhttps://who-answers-production.up.railway.app/`;
+  copyWithFeedback(txt,'copy-card-btn','Copy scorecard','Copied!');
 }
 function fallbackCopy(txt){
   try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e){}
@@ -533,7 +678,7 @@ function downloadCardPng(){
     const n=S.stars[s.id]||0;
     g.fillStyle='#ffd23f';g.font='15px monospace';g.fillText('★'.repeat(n)+'☆'.repeat(3-n),x+142,y+25);
   });
-  const stats=[['STARS',`${starTotal()}/18`],['TROPHIES',`${S.badges.length}/${BADGES.length}`],['BEST COMBO',`x${S.bestCombo}`],['RAPID / NEW',`${S.rapidBest} / ${S.endlessBest||0}`]];
+  const stats=[['STARS',`${starTotal()}/18`],['TROPHIES',`${S.badges.length}/${BADGES.length}`],['COMBO / STREAK',`x${S.bestCombo} · ${S.dailyStreak||0}d`],['RAPID / NEW',`${S.rapidBest} / ${S.endlessBest||0}`]];
   stats.forEach((st,i)=>{
     const x=40+i*162,y=290;
     g.fillStyle='rgba(10,15,44,0.82)';g.fillRect(x,y,152,68);
@@ -557,7 +702,7 @@ function vTitle(){
   <p class="small">Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
 }
 function vHow(){
-  const steps=['Each battle opens with an illustrated cutscene of what happened. Use Next or Skip cutscene (S) to jump into battle.','On your turn, pick who answers, then the legal claim that reaches them. Check Evidence (E) or Ask the Owl (H) anytime without losing Quick Bonus time.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus.','Right answers charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Test yourself in Rapid Docket (timed) and New Cases (3-heart hypothetical survival), then export your Advocate Card.'];
+  const steps=['Each battle opens with an illustrated cutscene of what happened. Use Next or Skip cutscene (S) to jump into battle.','On your turn, pick who answers, then the legal claim that reaches them. Check Evidence (E) or Ask the Owl (H) anytime without losing Quick Bonus time.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus.','Right answers charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Use the Practice tab for Daily Docket (same 5 cases for everyone today), Rapid Docket (timed), and New Cases (24 hypotheticals), and open Codex for legal terms, trophies, and your Advocate Card.'];
   app.innerHTML=`<section class="how"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>How to play</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>
   <h3>The cast</h3><div class="roles">${Object.keys(ROLES).map(k=>`<div class="role">${sprite(k)}<b>${ROLES[k].r}</b><span>${ROLES[k].g}</span></div>`).join('')}</div>
   <div class="row"><button class="btn primary" data-act="map">To the map</button></div></section>`;
@@ -583,21 +728,28 @@ function vMap(){
   const all=S.cleared.includes('unsettled');
   const sel=Math.min(STAGES.length-1,Math.max(0,S.mapSel||0));
   const hn=NODES[sel];
-  const unlockedEndless=S.cleared.length>=2;
-  app.innerHTML=`<section class="map"><div class="maphead"><h2>The quest map</h2>${hud()}<p class="small">Stars ${starTotal()}/18 · Trophies ${S.badges.length}/${BADGES.length} · Best combo x${S.bestCombo}</p><p>Pick a landmark on the map (or press arrows / 1 to 6) to preview the case and fight.</p></div>
+  const l=levelOf(S.xp);
+  app.innerHTML=`<section class="map"><div class="mapbar"><h2>Quest Map</h2><div class="mapmeta"><span class="lv">Lv ${l} · ${RANKS[l-1]}</span><span class="xpbar" role="img" aria-label="${S.xp} XP, ${xpPct(S.xp)}% of the way to the next level"><i style="width:${xpPct(S.xp)}%"></i></span><span>★ ${starTotal()}/18</span></div></div>
   <div class="world" id="world-map">${worldSvg()}
     ${STAGES.map((s,i)=>{const nd=NODES[i],done=S.cleared.includes(s.id),n=S.stars[s.id]||0;return `<button class="mnode${done?' done':''}${i===sel?' sel':''}" data-act="msel" data-i="${i}" style="left:${nd.x}%;top:${nd.y}%" aria-label="${i+1}. ${esc(s.name)} (${nd.zone})">${sprite(s.beast.spr)}<span class="mnum">${i+1}</span>${done?`<span class="mstars" aria-hidden="true">${starsTxt(n)}</span>`:''}</button>`}).join('')}
     <div class="mhero" id="mhero" aria-hidden="true" style="left:${hn.x}%;top:calc(${hn.y}% - 28px)">${sprite('owl')}</div>
   </div>
   <div class="mstrip" role="tablist" aria-label="Cases">${STAGES.map((s,i)=>{const done=S.cleared.includes(s.id),n=S.stars[s.id]||0;return `<button class="mpill${done?' done':''}${i===sel?' sel':''}" data-act="msel" data-i="${i}"><b>${i+1}${done?` ${'★'.repeat(n)}`:''}</b><span>${esc(NODES[i].zone)}</span></button>`}).join('')}</div>
   <div class="brief" id="map-brief">${briefHtml(sel)}</div>
-  <div class="modes">
+  ${all?'<div class="row"><button class="btn primary" data-act="end"><span>See the answer chart</span></button></div>':''}</section>`;
+}
+function vPractice(){
+  const unlockedEndless=S.cleared.length>=2;
+  const dt=dateKey(0),dDone=S.dailyToday&&S.dailyToday.date===dt;
+  app.innerHTML=`<section class="practice"><div class="practice-head"><h2>Practice</h2><p class="small">Extra modes to test the rules outside the 6 real cases.</p></div>
+  <div class="quest dailyq featured${dDone?' done':''}"><div class="qi">${sprite('owl')}</div><div class="qt"><b>Daily Docket</b><span>5 seeded cases, same puzzle for everyone today.</span><small>${dDone?`Today: ${S.dailyToday.score}/5 · Streak: ${S.dailyStreak||0}`:`Streak: ${S.dailyStreak||0} · Ready today`}</small></div>
+    <button class="btn primary" data-act="daily"><span>${dDone?'Scorecard':'Play'}</span></button></div>
+  <div class="practice-grid">
     <div class="quest rapidq${S.cleared.length?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on cleared cases.</span><small>${S.cleared.length?`Best score: ${S.rapidBest}`:'Clear 1 battle to unlock'}</small></div>
-    ${S.cleared.length?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
-    <div class="quest endlessq${unlockedEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 12 fresh hypothetical cases.</span><small>${unlockedEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
-    ${unlockedEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
-  </div>
-  <div class="row">${all?'<button class="btn primary" data-act="end"><span>See the answer chart</span></button>':''}<button class="btn ghost" data-act="codex"><span>Codex and trophies</span></button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button></div></section>`;
+      ${S.cleared.length?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
+    <div class="quest endlessq${unlockedEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 24 fresh hypothetical cases.</span><small>${unlockedEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
+      ${unlockedEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
+  </div></section>`;
 }
 function startStage(i){
   clearBattleTimers();
@@ -892,22 +1044,32 @@ function vVerdict(){
   <h3>Status</h3><p>${esc(v.status)}</p>
   ${st.sources.length?`<h3>Sources</h3><ul>${st.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
   <h3>Codex unlocked</h3><p>${st.unlock.map(id=>esc(CODEX.find(c=>c.id===id).t)).join(', ')}</p></div>
-  <div class="row">${last?'<button class="btn primary" data-act="end">See the answer chart</button><button class="btn ghost" data-act="map">Back to the map</button>':'<button class="btn primary" data-act="map">Back to the map</button>'}<button class="btn ghost" data-act="codex">Codex and trophies</button></div></section>`;
+  <div class="row">${last?'<button class="btn primary" data-act="end">See the answer chart</button><button class="btn ghost" data-act="map">Back to Quest Map</button>':'<button class="btn primary" data-act="map">Back to Quest Map</button>'}</div></section>`;
   later(()=>{for(let i=1;i<=n;i++)setTimeout(SFX.star,280*i)});
 }
 function vCodex(){
-  app.innerHTML=`<section class="codex"><h2>Trophies</h2><p>${S.badges.length} of ${BADGES.length} unlocked.</p>
-  <div class="trophies">${BADGES.map(b=>`<div class="trophy${S.badges.includes(b.id)?'':' locked'}">${sprite('medal')}<b>${esc(b.t)}</b><span>${esc(b.x)}</span></div>`).join('')}</div>
-  <h2>Codex</h2><p>Plain-language entries. Clear battles to unlock more.</p>
-  <div class="entries">${CODEX.map(c=>S.codex.includes(c.id)?`<article class="entry"><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p></article>`:'<article class="entry locked"><h3>???</h3><p>Clear more battles to unlock this entry.</p></article>').join('')}</div>
-  <div class="row"><button class="btn primary" data-act="map">Back to the map</button><button class="btn ghost" data-act="reset" id="reset-btn"><span>Reset progress</span></button></div></section>`;
+  const tab=S.codexTab||'codex';
+  const tabs=[['codex',`Terms (${S.codex.length}/${CODEX.length})`],['trophies',`Trophies (${S.badges.length}/${BADGES.length})`],['card','Advocate Card']];
+  let body='';
+  if(tab==='trophies'){
+    body=`<div class="trophies">${BADGES.map(b=>`<div class="trophy${S.badges.includes(b.id)?'':' locked'}">${sprite('medal')}<b>${esc(b.t)}</b><span>${esc(b.x)}</span></div>`).join('')}</div>
+    <div class="row"><button class="btn ghost" data-act="reset" id="reset-btn"><span>Reset progress</span></button></div>`;
+  }else if(tab==='card'){
+    body=`<div class="card-view">${cardHtml()}</div>`;
+  }else{
+    body=`<p class="small">Plain-language legal terms. Clear battles to unlock more.</p>
+    <div class="entries">${CODEX.map(c=>S.codex.includes(c.id)?`<article class="entry"><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p></article>`:'<article class="entry locked"><h3>???</h3><p>Clear more battles to unlock this entry.</p></article>').join('')}</div>`;
+  }
+  app.innerHTML=`<section class="codex"><h2>Codex</h2>
+  <div class="subtabs" role="tablist" aria-label="Codex sections">${tabs.map(([id,label])=>`<button class="subtab${tab===id?' active':''}" data-act="ctab" data-tab="${id}" role="tab" aria-selected="${tab===id}">${esc(label)}</button>`).join('')}</div>
+  ${body}</section>`;
 }
 function vEnd(){
   app.innerHTML=`<section class="end"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>The answer chart</h2><p>When AI causes harm, the law looks past the machine to the people and companies behind it. Here is who answers, and when.</p></div></div>
   <div class="chart" style="margin-top:14px">${CHART.map(c=>`<div class="crow${c.never?' never':''}">${sprite(c.r)}<div><b>${esc(c.w)}</b>${esc(c.when)}</div><div class="ex">${esc(c.ex)}</div></div>`).join('')}</div>
   <div class="scroll" style="margin-top:14px"><h3 style="margin-top:0">One more rule</h3><p>Contracts move costs between companies. They do not take away the rights of people who never signed them.</p>
   <h3>Credits</h3><p>Made with Claude, an AI model. Facts checked against court records and news reports as of December 2026. Not legal advice.</p></div>
-  <div class="row"><button class="btn primary" data-act="map">Back to the map</button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button><button class="btn ghost" data-act="codex">Codex and trophies</button></div></section>`;
+  <div class="row"><button class="btn primary" data-act="map">Back to Quest Map</button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button></div></section>`;
   later(()=>confetti(60));
 }
 function curTheme(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
@@ -930,21 +1092,31 @@ document.addEventListener('dblclick',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   if(S.animating&&['next','skip-intro','pick','back','move','counter','hint','evidence','verdict','verdict-strike','split-lock','split-next'].includes(a))return;
-  if(!['sound','counter','move','rq','eq','verdict-strike','split-lock','copy-card','png-card'].includes(a))SFX.blip();
+  if(!['sound','counter','move','rq','eq','dq','verdict-strike','split-lock','copy-card','png-card','copy-daily','copy-chal'].includes(a))SFX.blip();
   if(snd.on&&snd.music&&!mus)syncMusic();
-  if(a==='home')go('title');else if(a==='map')go('map');else if(a==='how')go('how');else if(a==='codex')go('codex');else if(a==='end')go('end');else if(a==='card')go('card');
+  if(a==='home')go('title');else if(a==='map')go('map');else if(a==='practice')go('practice');else if(a==='how')go('how');else if(a==='codex'){S.codexTab=S.codexTab||'codex';go('codex')}else if(a==='ctab'){S.codexTab=b.dataset.tab||'codex';render()}else if(a==='end')go('end');else if(a==='card'){S.codexTab='card';go('codex')}
   else if(a==='theme'){const t=curTheme()==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('wa-theme',t)}catch(err){}}
   else if(a==='sound'){if(snd.on&&!snd.music){snd.music=true}else if(snd.on){snd.on=false;snd.music=false}else{snd.on=true}soundUI();if(snd.on)SFX.blip()}
   else if(a==='msel')updateMapSel(+b.dataset.i);
   else if(a==='stage')startStage(+b.dataset.i);
   else if(a==='rapid')go('rapid');
   else if(a==='rapidgo')rapidStart();
+  else if(a==='rapid-rematch')rapidStart(R?R.chal:S.chal);
   else if(a==='rq')rapidAnswer(+b.dataset.i);
   else if(a==='rnext')rapidNext();
   else if(a==='endless')go('endless');
   else if(a==='endlessgo')endlessStart();
+  else if(a==='endless-rematch')endlessStart(E?E.chal:S.chal);
   else if(a==='eq')endlessAnswer(+b.dataset.i);
   else if(a==='enext')endlessNext();
+  else if(a==='daily')go('daily');
+  else if(a==='dailygo')dailyStart(false);
+  else if(a==='daily-practice')dailyStart(true);
+  else if(a==='dq')dailyAnswer(+b.dataset.i);
+  else if(a==='dnext')dailyNext();
+  else if(a==='copy-daily')copyDaily();
+  else if(a==='copy-chal')copyChal();
+  else if(a==='accept-chal'){if(S.chal){S.chal.mode==='r'?rapidStart(S.chal):endlessStart(S.chal)}}
   else if(a==='copy-card')copyCard();
   else if(a==='png-card')downloadCardPng();
   else if(a==='next')next();
@@ -963,7 +1135,7 @@ document.addEventListener('click',e=>{
   else if(a==='verdict')finish();
   else if(a==='reset'){
     if(b.dataset.arm!=='1'){b.dataset.arm='1';b.querySelector('span').textContent='Tap again to confirm reset';setTimeout(()=>{if(b.isConnected){b.dataset.arm='0';b.querySelector('span').textContent='Reset progress'}},4000)}
-    else{try{localStorage.removeItem('wa-save')}catch(err){}Object.assign(S,{xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],mapSel:0,combo:0});go('title')}
+    else{try{localStorage.removeItem('wa-save')}catch(err){}Object.assign(S,{xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,dailyStreak:0,dailyLast:'',dailyToday:null,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],mapSel:0,combo:0});go('title')}
   }
 });
 document.addEventListener('keydown',e=>{
@@ -1042,6 +1214,15 @@ document.addEventListener('keydown',e=>{
     if(s){e.preventDefault();s.click()}
   }
 });
-const start=d=>{if(d&&d.screen)Object.assign(S,d);render()};
+function checkParams(){
+  try{
+    const p=new URLSearchParams(location.search);
+    if(p.get('daily')==='1'){S.screen='daily';return}
+    const c=p.get('c')||'';
+    const m=/^(e|r)-([a-z0-9]{2,10})-(\d{1,3})$/.exec(c);
+    if(m){S.chal={mode:m[1],seed:m[2],target:+m[3]};S.screen='chal'}
+  }catch(e){}
+}
+const start=d=>{if(d&&d.screen)Object.assign(S,d);else checkParams();render()};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

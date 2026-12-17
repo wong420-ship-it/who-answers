@@ -32,10 +32,11 @@ ${css}
 <header class="top">
 <button class="logo" data-act="home">Who Answers?</button>
 <nav aria-label="Game">
-<button data-act="map">Map</button>
-<button data-act="codex">Codex</button>
-<button data-act="sound" id="snd">Sound on</button>
-<button data-act="theme" id="theme">Night</button>
+<button class="nav-tab" data-act="map" data-nav="map">Quest</button>
+<button class="nav-tab" data-act="practice" data-nav="practice">Practice</button>
+<button class="nav-tab" data-act="codex" data-nav="codex">Codex</button>
+<button class="nav-util" data-act="sound" id="snd">SFX</button>
+<button class="nav-util" data-act="theme" id="theme">Night</button>
 </nav>
 </header>
 <main id="app"><p>Loading the quest…</p></main>
