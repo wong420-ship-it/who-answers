@@ -641,7 +641,8 @@ function vChal(){
 /* Shareable Advocate Card with sprite-drawn PNG badge */
 function drawSprCanvas(g,name,ox,oy,px){
   const d=SPR[name];if(!d)return;
-  d.px.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.'){g.fillStyle=d.p[ch]||'#f0f';g.fillRect(ox+x*px,oy+y*px,px,px)}}});
+  const s=px*(16/d.px.length),sz=Math.ceil(s);
+  d.px.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.'){g.fillStyle=d.p[ch]||'#f0f';g.fillRect(ox+x*s,oy+y*s,sz,sz)}}});
 }
 function cardHtml(){
   const l=levelOf(S.xp),rank=RANKS[l-1],stars=starTotal(),trophies=S.badges.length;
