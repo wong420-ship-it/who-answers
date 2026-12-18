@@ -103,63 +103,29 @@ const SCENE=`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" ari
 </svg>`;
 
 const ARENAS={
-phantom:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-<rect width="320" height="106" fill="#89c9f0"/><rect y="64" width="320" height="42" fill="#c5e8fc"/>
-<g class="cloud-drift" fill="#ffffffcc"><rect x="32" y="20" width="28" height="6"/><rect x="38" y="16" width="16" height="4"/><rect x="218" y="26" width="34" height="6"/><rect x="226" y="22" width="18" height="4"/></g>
-<g fill="#425878"><rect x="190" y="42" width="38" height="5"/><rect x="196" y="36" width="8" height="6"/><rect x="206" y="47" width="14" height="3"/><rect x="186" y="38" width="4" height="4"/></g>
-<rect y="88" width="320" height="18" fill="#5d7290"/>
-<g fill="#2e3d56"><rect x="0" y="0" width="10" height="108"/><rect x="76" y="0" width="6" height="108"/><rect x="156" y="0" width="8" height="108"/><rect x="236" y="0" width="6" height="108"/><rect x="310" y="0" width="10" height="108"/><rect y="0" width="320" height="8"/><rect y="102" width="320" height="8"/></g>
-<rect x="18" y="24" width="52" height="36" fill="#18223d" stroke="#2e3d56" stroke-width="3"/>
-<g fill="#ffd23f"><rect x="23" y="30" width="20" height="3"/><rect x="48" y="30" width="14" height="3" fill="#5ff2c8"/><rect x="23" y="37" width="24" height="3"/><rect x="52" y="37" width="10" height="3" fill="#ff5a5f"/><rect x="23" y="44" width="18" height="3"/><rect x="46" y="44" width="16" height="3" fill="#5ff2c8"/><rect x="23" y="51" width="22" height="3"/></g>
-<rect y="108" width="320" height="72" fill="#d8e0ea"/><rect y="108" width="320" height="10" fill="#bac6d6"/>
-<g fill="#c2cedd"><rect x="0" y="132" width="320" height="2"/><rect x="0" y="156" width="320" height="2"/><rect x="40" y="118" width="2" height="62"/><rect x="100" y="118" width="2" height="62"/><rect x="160" y="118" width="2" height="62"/><rect x="220" y="118" width="2" height="62"/><rect x="280" y="118" width="2" height="62"/></g>
+phantom:`<img class="arena-img" src="/assets/bg-phantom.webp" alt="" decoding="async"><svg class="arena-particles" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="mote-rise" fill="#ffd23f88"><circle cx="62" cy="84" r="1.2"/><circle cx="152" cy="70" r="1"/><circle cx="258" cy="80" r="1.2"/></g>
+<g class="led1" fill="#5ff2c8aa"><circle cx="230" cy="48" r="1.3"/><circle cx="284" cy="54" r="1.3"/></g>
 </svg>`,
-worm:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-<rect width="320" height="180" fill="#101824"/><rect y="112" width="320" height="68" fill="#172433"/>
-<g fill="#22354a"><rect y="128" width="320" height="2"/><rect y="148" width="320" height="2"/><rect x="52" y="112" width="2" height="68"/><rect x="128" y="112" width="2" height="68"/><rect x="192" y="112" width="2" height="68"/><rect x="268" y="112" width="2" height="68"/></g>
-<g fill="#1c2a3d" stroke="#0b111b" stroke-width="2"><rect x="18" y="18" width="44" height="96"/><rect x="74" y="18" width="44" height="96"/><rect x="202" y="18" width="44" height="96"/><rect x="258" y="18" width="44" height="96"/></g>
-<g fill="#0e1622"><rect x="24" y="26" width="32" height="16"/><rect x="24" y="48" width="32" height="16"/><rect x="24" y="70" width="32" height="16"/><rect x="80" y="26" width="32" height="16"/><rect x="80" y="48" width="32" height="16"/><rect x="80" y="70" width="32" height="16"/><rect x="208" y="26" width="32" height="16"/><rect x="208" y="48" width="32" height="16"/><rect x="208" y="70" width="32" height="16"/><rect x="264" y="26" width="32" height="16"/><rect x="264" y="48" width="32" height="16"/><rect x="264" y="70" width="32" height="16"/></g>
-<g><rect class="led1" x="28" y="30" width="4" height="4" fill="#5ff2c8"/><rect class="led2" x="36" y="30" width="4" height="4" fill="#ff5a5f"/><rect class="led3" x="28" y="52" width="4" height="4" fill="#7fe3ff"/><rect class="led1" x="84" y="30" width="4" height="4" fill="#ff5a5f"/><rect class="led2" x="84" y="52" width="4" height="4" fill="#5ff2c8"/><rect class="led3" x="92" y="74" width="4" height="4" fill="#ffd23f"/><rect class="led2" x="212" y="30" width="4" height="4" fill="#5ff2c8"/><rect class="led1" x="220" y="52" width="4" height="4" fill="#ff5a5f"/><rect class="led3" x="268" y="30" width="4" height="4" fill="#7fe3ff"/><rect class="led1" x="276" y="74" width="4" height="4" fill="#ff5a5f"/></g>
-<g class="bit-fall" fill="#7fe3ff"><rect x="136" y="20" width="3" height="3"/><rect x="176" y="36" width="3" height="3"/><rect x="248" y="14" width="3" height="3"/></g>
-<g class="bit-fall d2" fill="#5ff2c8"><rect x="64" y="24" width="3" height="3"/><rect x="156" y="12" width="3" height="3"/><rect x="296" y="28" width="3" height="3"/></g>
-<rect x="132" y="28" width="56" height="40" fill="#131c2b" stroke="#2c3f57" stroke-width="2"/><rect x="138" y="34" width="44" height="28" fill="#1b2e3d"/><rect class="led3" x="144" y="40" width="32" height="4" fill="#ff5a5f"/><rect x="144" y="48" width="22" height="4" fill="#7fe3ff"/>
+worm:`<img class="arena-img" src="/assets/bg-worm.webp" alt="" decoding="async"><svg class="arena-particles" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="bit-fall" fill="#7fe3ff88"><rect x="116" y="24" width="2" height="2"/><rect x="184" y="34" width="2" height="2"/><rect x="242" y="18" width="2" height="2"/></g>
+<g class="bit-fall d2" fill="#5ff2c888"><rect x="76" y="20" width="2" height="2"/><rect x="156" y="14" width="2" height="2"/><rect x="272" y="26" width="2" height="2"/></g>
+<g><rect class="led1" x="48" y="38" width="3" height="3" fill="#ff5a5faa"/><rect class="led2" x="266" y="42" width="3" height="3" fill="#5ff2c8aa"/></g>
 </svg>`,
-golem:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-<rect width="320" height="114" fill="#e9d2ad"/><rect y="114" width="320" height="66" fill="#9c8a72"/>
-<g fill="#84745f"><rect x="0" y="114" width="32" height="22"/><rect x="64" y="114" width="32" height="22"/><rect x="128" y="114" width="32" height="22"/><rect x="192" y="114" width="32" height="22"/><rect x="256" y="114" width="32" height="22"/><rect x="32" y="136" width="32" height="22"/><rect x="96" y="136" width="32" height="22"/><rect x="160" y="136" width="32" height="22"/><rect x="224" y="136" width="32" height="22"/><rect x="288" y="136" width="32" height="22"/></g>
-<g fill="#d5bc96"><rect x="20" y="14" width="60" height="100"/><rect x="240" y="14" width="60" height="100"/></g>
-<rect x="114" y="18" width="92" height="96" fill="#5e5a55" stroke="#2c2926" stroke-width="3"/><rect x="124" y="28" width="72" height="86" fill="#89a8b8"/>
-<rect x="158" y="28" width="4" height="86" fill="#2c2926"/><rect x="124" y="66" width="72" height="4" fill="#2c2926"/>
-<rect x="108" y="6" width="104" height="12" fill="#3a3632"/><rect class="led2" x="122" y="10" width="12" height="4" fill="#ff5a5f"/><rect class="led1" x="186" y="10" width="12" height="4" fill="#5ff2c8"/>
-<g class="mote-rise" fill="#fff5d6"><rect x="44" y="96" width="3" height="3"/><rect x="150" y="102" width="3" height="3"/><rect x="266" y="94" width="3" height="3"/></g>
-<g class="mote-rise d2" fill="#ffd23f"><rect x="92" y="106" width="2" height="2"/><rect x="218" y="98" width="2" height="2"/></g>
+golem:`<img class="arena-img" src="/assets/bg-golem.webp" alt="" decoding="async"><svg class="arena-particles" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="mote-rise" fill="#fff5d677"><circle cx="54" cy="96" r="1.2"/><circle cx="160" cy="92" r="1.3"/><circle cx="266" cy="98" r="1.2"/></g>
+<g class="led2" fill="#5ff2c8aa"><rect x="112" y="88" width="3" height="3"/><rect x="206" y="88" width="3" height="3"/></g>
 </svg>`,
-wyvern:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-<rect width="320" height="36" fill="#e65c4f"/><rect y="36" width="320" height="36" fill="#f7965c"/><rect y="72" width="320" height="34" fill="#ffd27d"/>
-<circle cx="212" cy="64" r="18" fill="#fff5b8"/>
-<rect y="96" width="320" height="14" fill="#385b7a"/>
-<g fill="#262833"><rect x="28" y="54" width="6" height="56"/><rect x="14" y="50" width="34" height="5"/><rect x="18" y="44" width="26" height="6"/><rect x="274" y="48" width="6" height="62"/><rect x="258" y="44" width="38" height="5"/><rect x="264" y="38" width="26" height="6"/></g>
-<rect y="110" width="320" height="70" fill="#353642"/><rect y="110" width="320" height="6" fill="#5a5c6d"/>
-<g fill="#ffd23f"><rect x="14" y="142" width="32" height="5"/><rect x="74" y="142" width="32" height="5"/><rect x="134" y="142" width="32" height="5"/><rect x="194" y="142" width="32" height="5"/><rect x="254" y="142" width="32" height="5"/></g>
-<rect x="292" y="88" width="3" height="24" fill="#9aa5b1"/><polygon points="288,72 299,72 303,76 303,85 299,89 288,89 284,85 284,76" fill="#d64545" stroke="#fff" stroke-width="1.5"/>
-<g class="ember-rise" fill="#fff59d"><rect x="64" y="118" width="3" height="3"/><rect x="164" y="122" width="3" height="3"/><rect x="242" y="116" width="3" height="3"/></g>
-<g class="ember-rise d2" fill="#ff5a5f"><rect x="112" y="126" width="3" height="3"/><rect x="206" y="120" width="3" height="3"/></g>
+wyvern:`<img class="arena-img" src="/assets/bg-wyvern.webp" alt="" decoding="async"><svg class="arena-particles" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="ember-rise" fill="#ffd23f99"><rect x="64" y="114" width="2.5" height="2.5"/><rect x="164" y="118" width="2.5" height="2.5"/><rect x="242" y="112" width="2.5" height="2.5"/></g>
+<g class="ember-rise d2" fill="#ff5a5f99"><rect x="112" y="122" width="2.5" height="2.5"/><rect x="206" y="116" width="2.5" height="2.5"/></g>
 </svg>`,
-swarm:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-<rect width="320" height="180" fill="#081811"/><rect y="114" width="320" height="66" fill="#0d2a1c"/>
-<g fill="#16472f"><rect y="132" width="320" height="2"/><rect y="152" width="320" height="2"/><rect x="64" y="114" width="2" height="66"/><rect x="160" y="114" width="2" height="66"/><rect x="256" y="114" width="2" height="66"/></g>
-<rect x="108" y="20" width="104" height="94" fill="#103624" stroke="#5ff2c8" stroke-width="2"/><rect x="116" y="28" width="88" height="78" fill="#0a2418"/>
-<path d="M138 28 L152 54 L142 74 L164 106" fill="none" stroke="#ff5a5f" stroke-width="2"/>
-<g fill="#143a27"><rect x="18" y="34" width="66" height="52" stroke="#2c6f4e" stroke-width="2"/><rect x="236" y="34" width="66" height="52" stroke="#2c6f4e" stroke-width="2"/></g>
-<rect class="led1" x="26" y="44" width="30" height="4" fill="#5ff2c8"/><rect class="led3" x="26" y="54" width="44" height="4" fill="#ff5a5f"/><rect class="led2" x="244" y="44" width="42" height="4" fill="#ff5a5f"/><rect class="led1" x="244" y="54" width="28" height="4" fill="#5ff2c8"/>
-<g class="spark-blink" fill="#5ff2c8"><rect x="96" y="46" width="3" height="3"/><rect x="222" y="72" width="3" height="3"/><rect x="158" y="14" width="3" height="3"/></g>
+swarm:`<img class="arena-img" src="/assets/bg-swarm.webp" alt="" decoding="async"><svg class="arena-particles" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="spark-blink" fill="#5ff2c8bb"><rect x="116" y="54" width="2.5" height="2.5"/><rect x="204" y="64" width="2.5" height="2.5"/><rect x="160" y="34" width="2.5" height="2.5"/></g>
+<g class="led1" fill="#ff5a5fbb"><circle cx="40" cy="64" r="2"/><circle cx="280" cy="64" r="2"/></g>
 </svg>`,
-unsettled:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-<rect width="320" height="180" fill="#7078a0"/><rect y="56" width="320" height="60" fill="#8b94bd"/><rect y="116" width="320" height="64" fill="#6b7194"/>
-<g fill="#aeb6dc"><rect x="28" y="24" width="22" height="92"/><rect x="78" y="24" width="22" height="92"/><rect x="220" y="24" width="22" height="92"/><rect x="270" y="24" width="22" height="92"/><polygon points="160,6 20,24 300,24" fill="#c5cce8"/></g>
-<g fill="#ffd23f"><rect x="148" y="14" width="24" height="3"/><rect x="159" y="10" width="2" height="10"/><rect x="146" y="17" width="6" height="4"/><rect x="168" y="17" width="6" height="4"/></g>
-<g class="fog1" fill="#d6dcf544"><rect x="0" y="74" width="320" height="16"/><rect x="20" y="108" width="280" height="14"/></g>
-<g class="fog2" fill="#ffffff33"><rect x="-20" y="92" width="360" height="12"/><rect x="10" y="128" width="300" height="10"/></g>
-<g class="mote-rise" fill="#fff4b0"><rect x="128" y="88" width="3" height="3"/><rect x="192" y="96" width="3" height="3"/></g>
+unsettled:`<img class="arena-img" src="/assets/bg-unsettled.webp" alt="" decoding="async"><svg class="arena-particles" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="fog1" fill="#d6dcf522"><rect x="0" y="76" width="320" height="14"/><rect x="20" y="108" width="280" height="12"/></g>
+<g class="mote-rise" fill="#fff4b099"><circle cx="128" cy="84" r="1.4"/><circle cx="192" cy="90" r="1.4"/><circle cx="160" cy="62" r="1.6"/></g>
 </svg>`
 };

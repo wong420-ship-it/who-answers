@@ -751,9 +751,14 @@ function vPractice(){
       ${unlockedEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
   </div></section>`;
 }
+function preloadStageArt(id){
+  const list=[`/assets/bg-${id}.webp`,...(CUTSCENES[id]||[]).map(c=>c.img).filter(Boolean)];
+  list.forEach(src=>{const im=new Image();im.src=src});
+}
 function startStage(i){
   clearBattleTimers();
   const st=STAGES[i];if(!st)return;
+  preloadStageArt(st.id);
   S.mapSel=i;
   Object.assign(S,{st:i,turn:0,line:0,hp:total(st),harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false});
   go('battle');
@@ -853,7 +858,9 @@ function vBattle(){
       const list=CUTSCENES[st.id]||[],panel=list[S.line]||list[0];
       const stageEl=document.getElementById('cs-stage'),capEl=document.getElementById('cs-cap'),dotsEl=document.getElementById('cs-dots');
       if(stageEl&&panel){
-        stageEl.innerHTML=`<div class="cs-in" style="width:100%;height:100%">${panel.svg}</div>`;
+        stageEl.innerHTML=panel.img
+          ?`<div class="cs-in"><img class="cs-img cs-pan" src="${panel.img}" alt="" decoding="async"><div class="cs-vig" aria-hidden="true"></div>${panel.stamp?`<div class="cs-badge${panel.stamp.pulse?' pulse':' cs-stamp'}">${esc(panel.stamp.text)}</div>`:''}</div>`
+          :`<div class="cs-in" style="width:100%;height:100%">${panel.svg}</div>`;
         if(panel.sfx==='stamp')later(()=>SFX.stamp());
         if(panel.sfx==='alarm')later(()=>SFX.alarm());
       }
