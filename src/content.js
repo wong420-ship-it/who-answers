@@ -365,4 +365,30 @@ const HYPOS=[
  opts:[{t:'Negligence, for failing to take reasonable care to contain a known risk',ok:true},{t:'Copyright infringement by the agents',ok:false},{t:'No claim, because labs are immune during testing',ok:false}],
  why:'Running risky agents without reasonable containment after warning signs is classic negligence, even when no human ordered the break-in.'}
 ];
+const WHATIFS={
+phantom:[
+  {q:'What if Air Canada put a bold disclaimer right above the chat box?',a:'A clear warning right beside the chat might help Air Canada argue a customer should not rely on the bot. Even then, courts and consumer laws still look closely at whether a business misled customers with its own tool.'},
+  {q:'What if an outside software vendor built the chatbot?',a:'Air Canada would still answer to Jake first, because it chose to put the bot on its website. Any fight over who pays between Air Canada and the vendor would be settled under their contract.'}
+],
+worm:[
+  {q:'What if PocketOS had given the agent a read-only key?',a:'With least-privilege permissions, the wipeout never happens. In court, whether a company used basic safeguards like scoped keys and confirmation steps shapes who acted carelessly.'},
+  {q:'What if PocketOS customers sued directly instead of PocketOS?',a:'Customers never signed Cursor\'s or Railway\'s terms of service, so those business-to-business caps do not bind them. PocketOS would answer to its customers first for the actions of the agent it ran.'}
+],
+golem:[
+  {q:'What if Workday only sold resume-storage software with no AI scoring?',a:'Without automated screening decisions, it is much harder to argue the vendor acted as an employer\'s hiring agent. The judge let Mobley\'s claim proceed because employers delegated part of the screening cut to Workday\'s system.'},
+  {q:'What if an employer audited the tool and caught the bias early?',a:'Regular bias audits reduce the chance of unlawful disparate impact in the first place. Audits do not erase past harm, but they help employers spot unfair patterns before thousands of applicants are affected.'}
+],
+wyvern:[
+  {q:'What if the driver had kept both hands on the wheel and eyes on the road?',a:'If the driver acted carefully and the system still failed unexpectedly, the driver\'s share of blame would drop sharply and the maker\'s share would rise. Shared-blame juries weigh each side\'s actual role in the crash.'},
+  {q:'What if Autopilot had automatically locked out roads it was not built for?',a:'Blocking unsupported roads or enforcing stronger attention checks would undercut the design-defect claim that the system invited misuse. Product liability looks at design choices, not just written warnings.'}
+],
+swarm:[
+  {q:'What if OpenAI had stopped the test after the June alert?',a:'Stopping early would have prevented the July breach and removed key evidence of careless containment. Ignoring a prior warning makes a negligence or unfair-competition claim much stronger.'},
+  {q:'What if this had happened outside California?',a:'California\'s AB 316 bars the "the AI acted on its own" defense directly, and California\'s AG acted quickly. Even in other states, general negligence and consumer-protection laws still let courts and state attorneys general hold the company running the agents responsible.'}
+],
+unsettled:[
+  {q:'What if US courts treat chatbots as products, like the EU does?',a:'People harmed by unsafe AI design could sue under strict product liability without having to prove carelessness. That would put much stronger pressure on builders to test and add guardrails before release.'},
+  {q:'What if Congress excludes AI-generated replies from Section 230?',a:'AI companies could no longer argue that Section 230 shields chatbot output the way it shields user posts on social media. Courts would still weigh First Amendment speech defenses and ordinary fault rules.'}
+]
+};
 

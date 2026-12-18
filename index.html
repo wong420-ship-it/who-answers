@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who Answers?</title>
 <meta name="claude:search" content="A pocket role-playing game that explains who is legally responsible when an AI system causes harm. Players battle Harm Beasts drawn from real cases (a chatbot's false promise, an AI agent deleting data, a hiring screener, a driver-assist crash, AI agents hacking a company) by choosing which party answers and which legal claim applies, breaking the loopholes companies raise, then reading the real verdict. Pixel-art sprites, animated pre-battle cutscenes, turn-based battles, an interactive quest map, an evidence drawer, a codex of plain-language legal terms and an answer chart, in the style of a classic JRPG.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Who Answers? | AI Liability Pocket RPG">
+<meta property="og:description" content="When an AI system causes harm, who is legally responsible? Battle six Harm Beasts from real cases, break corporate loopholes, and learn the rules.">
+<meta property="og:url" content="https://who-answers-production.up.railway.app/">
+<meta property="og:image" content="https://who-answers-production.up.railway.app/assets/cs-phantom-0.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%23101a4c'/%3E%3Crect x='7' y='3' width='2' height='10' fill='%23ffd23f'/%3E%3Crect x='3' y='4' width='10' height='2' fill='%23ffd23f'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23ffd23f'/%3E%3Crect x='2' y='7' width='4' height='2' fill='%235ff2c8'/%3E%3Crect x='10' y='7' width='4' height='2' fill='%23ff5a5f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -84,7 +91,7 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 @keyframes twinkle{50%{opacity:.35}}
 .intro h1{font-size:clamp(26px,4.2vw,44px);margin:.1em 0 .4em;line-height:1.15}
 .intro p{max-width:34em}
-@media(max-width:520px){.top nav{gap:5px}.top nav button{padding:6px 9px;font-size:14px}.logo{font-size:11px}}
+@media(max-width:520px){.top{padding:6px 12px}.top nav{gap:4px}.top nav button{padding:6px 8px;font-size:13px}.logo{font-size:11px}}
 @media(max-width:780px){.title{grid-template-columns:minmax(0,1fr)}}
 
 .howbox{display:flex;gap:14px;align-items:flex-start}
@@ -414,6 +421,41 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .chal-pill.win{background:var(--mint)}
 .chal-pill.lose{background:var(--red);color:#fff}
 
+/* Presenter mode bar, Verdict What-Ifs, Print Study Sheet */
+.teachbar{position:relative;z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px max(16px,4vw);background:#101a4c;color:#fff;border-bottom:2px solid var(--gold);font-size:13px}
+.tbadge{font:9px/1 "Press Start 2P",ui-monospace,monospace;color:#1b1b2f;background:var(--gold);padding:4px 7px;border-radius:5px;flex:none}
+.tbtn{min-height:30px;padding:3px 9px;border-radius:6px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;font-size:13px;white-space:nowrap}
+.tbtn:hover{border-color:var(--gold)}
+.tbtn.on{border-color:var(--gold);background:var(--gold);color:#1b1b2f;font-weight:600}
+.tbtn.exit{margin-left:auto;border-color:#ff5a5faa;color:#ffd0d2}
+.tsep{opacity:.4;padding:0 2px}
+.whatif-list{display:grid;gap:8px;margin-top:8px}
+.whatif-btn{padding:10px 12px;border-radius:8px;border:2px solid #7a5c3a;background:#fff8e6;color:#2a2018;text-align:left;font-size:16px;font-weight:600;cursor:pointer}
+.whatif-btn:hover{border-color:#101a4c}
+.whatif-btn.on{background:#101a4c;color:#ffd23f;border-color:#101a4c}
+.whatif-ans{margin-top:8px;padding:10px 12px;border-left:4px solid #7a2e1f;border-radius:6px;background:#fffdf6;color:#2a2018;font-size:16px}
+.fresh-tag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:5px;background:#e4d3ab;color:#4e3924;font:12px/1.3 "Pixelify Sans",ui-rounded,system-ui,sans-serif;vertical-align:middle}
+.codex-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.codex-top p{margin:0}
+.small-btn{min-height:38px;padding:6px 12px;font-size:15px}
+@media screen{.print-sheet{display:none}}
+@media print{
+  body{background:#fff!important;color:#111!important;font:10.5pt/1.35 Georgia,serif}
+  header.top,#teach-slot,main,#fx{display:none!important}
+  .print-sheet{display:block!important;padding:0;margin:0}
+  .ps-doc header{border-bottom:2px solid #111;margin-bottom:10px;padding-bottom:6px}
+  .ps-doc h1{font:bold 18pt/1.2 Georgia,serif;margin:0 0 4px}
+  .ps-doc h2{font:bold 12pt/1.2 Georgia,serif;margin:12px 0 6px;border-bottom:1px solid #999;padding-bottom:2px}
+  .ps-doc h3{font:bold 10.5pt/1.2 Georgia,serif;margin:6px 0 2px}
+  .ps-doc p{margin:2px 0}
+  .ps-table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  .ps-table th,.ps-table td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+  .ps-table th{background:#eee}
+  .ps-case{page-break-inside:avoid;margin-bottom:6px}
+  .ps-terms{column-count:2;column-gap:16px;font-size:9pt}
+  .ps-terms p{break-inside:avoid;margin:0 0 4px}
+}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.spr .f1{opacity:1!important}.spr .f2{opacity:0!important}}
 
 </style>
@@ -429,9 +471,11 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 <button class="nav-util" data-act="theme" id="theme">Night</button>
 </nav>
 </header>
+<div id="teach-slot"></div>
 <main id="app"><p>Loading the quest…</p></main>
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="fx" aria-hidden="true"></div>
+<section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 <script>
 {
 const K='#1b1b2f';
@@ -934,6 +978,32 @@ const HYPOS=[
  opts:[{t:'Negligence, for failing to take reasonable care to contain a known risk',ok:true},{t:'Copyright infringement by the agents',ok:false},{t:'No claim, because labs are immune during testing',ok:false}],
  why:'Running risky agents without reasonable containment after warning signs is classic negligence, even when no human ordered the break-in.'}
 ];
+const WHATIFS={
+phantom:[
+  {q:'What if Air Canada put a bold disclaimer right above the chat box?',a:'A clear warning right beside the chat might help Air Canada argue a customer should not rely on the bot. Even then, courts and consumer laws still look closely at whether a business misled customers with its own tool.'},
+  {q:'What if an outside software vendor built the chatbot?',a:'Air Canada would still answer to Jake first, because it chose to put the bot on its website. Any fight over who pays between Air Canada and the vendor would be settled under their contract.'}
+],
+worm:[
+  {q:'What if PocketOS had given the agent a read-only key?',a:'With least-privilege permissions, the wipeout never happens. In court, whether a company used basic safeguards like scoped keys and confirmation steps shapes who acted carelessly.'},
+  {q:'What if PocketOS customers sued directly instead of PocketOS?',a:'Customers never signed Cursor\'s or Railway\'s terms of service, so those business-to-business caps do not bind them. PocketOS would answer to its customers first for the actions of the agent it ran.'}
+],
+golem:[
+  {q:'What if Workday only sold resume-storage software with no AI scoring?',a:'Without automated screening decisions, it is much harder to argue the vendor acted as an employer\'s hiring agent. The judge let Mobley\'s claim proceed because employers delegated part of the screening cut to Workday\'s system.'},
+  {q:'What if an employer audited the tool and caught the bias early?',a:'Regular bias audits reduce the chance of unlawful disparate impact in the first place. Audits do not erase past harm, but they help employers spot unfair patterns before thousands of applicants are affected.'}
+],
+wyvern:[
+  {q:'What if the driver had kept both hands on the wheel and eyes on the road?',a:'If the driver acted carefully and the system still failed unexpectedly, the driver\'s share of blame would drop sharply and the maker\'s share would rise. Shared-blame juries weigh each side\'s actual role in the crash.'},
+  {q:'What if Autopilot had automatically locked out roads it was not built for?',a:'Blocking unsupported roads or enforcing stronger attention checks would undercut the design-defect claim that the system invited misuse. Product liability looks at design choices, not just written warnings.'}
+],
+swarm:[
+  {q:'What if OpenAI had stopped the test after the June alert?',a:'Stopping early would have prevented the July breach and removed key evidence of careless containment. Ignoring a prior warning makes a negligence or unfair-competition claim much stronger.'},
+  {q:'What if this had happened outside California?',a:'California\'s AB 316 bars the "the AI acted on its own" defense directly, and California\'s AG acted quickly. Even in other states, general negligence and consumer-protection laws still let courts and state attorneys general hold the company running the agents responsible.'}
+],
+unsettled:[
+  {q:'What if US courts treat chatbots as products, like the EU does?',a:'People harmed by unsafe AI design could sue under strict product liability without having to prove carelessness. That would put much stronger pressure on builders to test and add guardrails before release.'},
+  {q:'What if Congress excludes AI-generated replies from Section 230?',a:'AI companies could no longer argue that Section 230 shields chatbot output the way it shields user posts on social media. Courts would still weigh First Amendment speech defenses and ordinary fault rules.'}
+]
+};
 
 
 const CUTSCENES={
@@ -1266,7 +1336,7 @@ function playAttack(cfg){
 
 let S={screen:'title',st:0,turn:0,line:0,hp:0,harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,combo:0,lastStars:0,bonus:0,
 xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,dailyStreak:0,dailyLast:'',dailyToday:null,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],
-mapSel:0,codexTab:'codex',chal:null,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
+mapSel:0,codexTab:'codex',teach:false,whatifIdx:-1,chal:null,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
 quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false};
 const KEEP=['xp','bestCombo','loopholes','quicks','rapidBest','endlessBest','dailyStreak','dailyLast','dailyToday','gauge','stars','badges','cleared','codex'];
 function hashSeed(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -1281,7 +1351,31 @@ function save(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('
 let fx=null,tw=0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function go(s){clearBattleTimers();if(s!=='rapid'){clearInterval(rt);if(R&&R.phase!=='done')R=null}if(s!=='endless'&&E&&E.phase!=='done')E=null;if(s!=='daily'&&D&&D.phase!=='done')D=null;S.screen=s;render();window.scrollTo(0,0);syncMusic()}
-function render(){({title:vTitle,how:vHow,map:vMap,practice:vPractice,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,daily:vDaily,chal:vChal,card:vCard}[S.screen]||vTitle)();updateNav();flush();syncMusic()}
+function render(){({title:vTitle,how:vHow,map:vMap,practice:vPractice,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,daily:vDaily,chal:vChal,card:vCard}[S.screen]||vTitle)();updateNav();renderTeachBar();flush();syncMusic()}
+function renderTeachBar(){
+  const slot=document.getElementById('teach-slot');if(!slot)return;
+  if(!S.teach){slot.innerHTML='';return}
+  const short=['Air Canada','PocketOS','Workday','Tesla','Hugging Face','Unsettled'];
+  const inCase=S.screen==='battle'||S.screen==='verdict';
+  const st=STAGES[S.st];
+  const hasLoop=st&&st.turns.some(t=>t.kind==='counter');
+  const hasSplit=st&&!!SPLITS[st.id];
+  const jumps=inCase?`<span class="tsep" aria-hidden="true">|</span>
+    <button class="tbtn${S.screen==='battle'&&S.phase==='intro'?' on':''}" data-act="t-cutscene">Cutscene</button>
+    <button class="tbtn${S.screen==='battle'&&S.phase==='turn'?' on':''}" data-act="t-battle">Battle</button>
+    ${hasLoop?'<button class="tbtn" data-act="t-loophole">Loophole</button>':''}
+    ${hasSplit?`<button class="tbtn${S.screen==='battle'&&S.phase==='split'?' on':''}" data-act="t-split">Jury Split</button>`:''}
+    <button class="tbtn${S.screen==='verdict'?' on':''}" data-act="t-verdict">Verdict</button>`:'';
+  slot.innerHTML=`<div class="teachbar" role="region" aria-label="Presenter mode controls">
+    <span class="tbadge">PRESENTER</span>
+    ${STAGES.map((s,i)=>`<button class="tbtn${inCase&&S.st===i?' on':''}" data-act="t-stage" data-i="${i}">${i+1} ${short[i]}</button>`).join('')}
+    ${jumps}
+    <span class="tsep" aria-hidden="true">|</span>
+    <button class="tbtn${S.screen==='end'?' on':''}" data-act="end">Chart</button>
+    <button class="tbtn" data-act="print-sheet">Study Sheet</button>
+    <button class="tbtn exit" data-act="t-exit">Exit</button>
+  </div>`;
+}
 function updateNav(){
   const nav=['map','battle','verdict','end'].includes(S.screen)?'map':['practice','daily','rapid','endless','chal'].includes(S.screen)?'practice':['codex','card'].includes(S.screen)?'codex':'';
   document.querySelectorAll('.top nav [data-nav]').forEach(el=>{const on=el.dataset.nav===nav;el.classList.toggle('active',on);on?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current')});
@@ -1711,7 +1805,7 @@ function vTitle(){
   app.innerHTML=`<section class="title"><div class="poster">${SCENE}<div class="cast bob">${['builder','deployer','vendor','user','ai'].map(n=>sprite(n)).join('')}</div></div>
   <div class="intro"><h1>Who Answers?</h1><p>A pocket RPG about one question: when an AI system causes harm, who is legally responsible?</p><p>Battle six Harm Beasts drawn from real cases. Choose who answers and which legal claim reaches them, break the loopholes companies raise, and climb from Intern to Justice.</p>
   <div class="row"><button class="btn primary" data-act="map">${S.xp?'Continue the quest':'Start the quest'}</button><button class="btn ghost" data-act="how">How to play</button></div>
-  <p class="small">Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
+  <p class="small">Created by Jonathan Wong (Wharton EMBA, LGST 6420). Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
 }
 function vHow(){
   const steps=['Each battle opens with an illustrated cutscene of what happened. Use Next or Skip cutscene (S) to jump into battle.','On your turn, pick who answers, then the legal claim that reaches them. Check Evidence (E) or Ask the Owl (H) anytime without losing Quick Bonus time.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus.','Right answers charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Use the Practice tab for Daily Docket (same 5 cases for everyone today), Rapid Docket (timed), and New Cases (24 hypotheticals), and open Codex for legal terms, trophies, and your Advocate Card.'];
@@ -1751,16 +1845,17 @@ function vMap(){
   ${all?'<div class="row"><button class="btn primary" data-act="end"><span>See the answer chart</span></button></div>':''}</section>`;
 }
 function vPractice(){
-  const unlockedEndless=S.cleared.length>=2;
+  const canRapid=S.cleared.length>0||S.teach;
+  const canEndless=S.cleared.length>=2||S.teach;
   const dt=dateKey(0),dDone=S.dailyToday&&S.dailyToday.date===dt;
   app.innerHTML=`<section class="practice"><div class="practice-head"><h2>Practice</h2><p class="small">Extra modes to test the rules outside the 6 real cases.</p></div>
   <div class="quest dailyq featured${dDone?' done':''}"><div class="qi">${sprite('owl')}</div><div class="qt"><b>Daily Docket</b><span>5 seeded cases, same puzzle for everyone today.</span><small>${dDone?`Today: ${S.dailyToday.score}/5 · Streak: ${S.dailyStreak||0}`:`Streak: ${S.dailyStreak||0} · Ready today`}</small></div>
     <button class="btn primary" data-act="daily"><span>${dDone?'Scorecard':'Play'}</span></button></div>
   <div class="practice-grid">
-    <div class="quest rapidq${S.cleared.length?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on cleared cases.</span><small>${S.cleared.length?`Best score: ${S.rapidBest}`:'Clear 1 battle to unlock'}</small></div>
-      ${S.cleared.length?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
-    <div class="quest endlessq${unlockedEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 24 fresh hypothetical cases.</span><small>${unlockedEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
-      ${unlockedEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
+    <div class="quest rapidq${canRapid?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on cleared cases.</span><small>${canRapid?`Best score: ${S.rapidBest}`:'Clear 1 battle to unlock'}</small></div>
+      ${canRapid?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
+    <div class="quest endlessq${canEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 24 fresh hypothetical cases.</span><small>${canEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
+      ${canEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
   </div></section>`;
 }
 function preloadStageArt(id){
@@ -1775,10 +1870,10 @@ function startStage(i){
   Object.assign(S,{st:i,turn:0,line:0,hp:total(st),harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false});
   go('battle');
 }
-function enterTurn(i){
+function enterTurn(i,skipSplash){
   const st=STAGES[S.st],t=st.turns[i];
   Object.assign(S,{turn:i,phase:'turn',pick:null,hits:[],turnStart:performance.now(),turnMiss:0,boosted:false,cutOpts:[],hintParties:[],quickReady:false,quickSpent:0,quickSince:0,order:t.options?shuffle(t.options.map((o,k)=>k)):null});
-  if(i===0)later(()=>showBossSplash(st,S.st));
+  if(i===0&&!skipSplash)later(()=>showBossSplash(st,S.st));
   if(t.kind==='counter')later(()=>{SFX.objection();banner('LOOPHOLE!')});
   render();
 }
@@ -2048,23 +2143,47 @@ function lockSplit(){
 function finish(){
   const st=STAGES[S.st];if(!S.cleared.includes(st.id))S.cleared.push(st.id);
   st.unlock.forEach(id=>{if(!S.codex.includes(id))S.codex.push(id)});
-  const n=S.misses===0?3:S.misses<=1?2:1;S.lastStars=n;S.stars[st.id]=Math.max(S.stars[st.id]||0,n);S.bonus=n*50;
+  const n=S.misses===0?3:S.misses<=1?2:1;S.lastStars=n;S.stars[st.id]=Math.max(S.stars[st.id]||0,n);S.bonus=n*50;S.whatifIdx=-1;
   award('first');if(n===3)award('flawless');if(!S.aiHit)award('botproof');
   if(STAGES.every(s=>S.cleared.includes(s.id)))award('docket');if(starTotal()>=18)award('slam');
   gain(S.bonus);save();go('verdict');
 }
 function vVerdict(){
   const st=STAGES[S.st],v=st.verdict,last=st.id==='unsettled',n=S.lastStars||1;
+  const pending=['golem','wyvern','swarm','unsettled'].includes(st.id);
+  const wList=(typeof WHATIFS!=='undefined'&&WHATIFS[st.id])||[];
+  const wi=(S.whatifIdx>=0&&S.whatifIdx<wList.length)?S.whatifIdx:-1;
+  const whatifHtml=wList.length?`<h3>Change one fact (discussion prompts)</h3>
+    <div class="whatif-list">${wList.map((w,idx)=>`<button type="button" class="whatif-btn${wi===idx?' on':''}" data-act="whatif" data-i="${idx}" aria-expanded="${wi===idx}">${esc(w.q)}</button>`).join('')}</div>
+    ${wi>=0?`<div class="whatif-ans"><b>Hypothetical shift:</b> ${esc(wList[wi].a)}</div>`:''}`:'';
   app.innerHTML=`<section class="verdict"><div class="scroll"><h2>${esc(v.title)}</h2>
   <div class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<span class="star${i<=n?' on':''}" style="animation-delay:${i*.28}s">★</span>`).join('')}</div>
   <p class="small">${esc(st.case)} · ${S.misses===0?'a flawless battle':S.misses+' miss'+(S.misses>1?'es':'')} · battle bonus +${S.bonus} XP</p>
   <h3>What really happened</h3>${v.what.map(p=>`<p>${esc(p)}</p>`).join('')}
   <h3>The rule to remember</h3><p class="rule">${esc(v.rule)}</p>
-  <h3>Status</h3><p>${esc(v.status)}</p>
+  ${whatifHtml}
+  <h3>Status <span class="fresh-tag">As of Dec 2026${pending?' · Check for newer rulings':''}</span></h3><p>${esc(v.status)}</p>
   ${st.sources.length?`<h3>Sources</h3><ul>${st.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
   <h3>Codex unlocked</h3><p>${st.unlock.map(id=>esc(CODEX.find(c=>c.id===id).t)).join(', ')}</p></div>
   <div class="row">${last?'<button class="btn primary" data-act="end">See the answer chart</button><button class="btn ghost" data-act="map">Back to Quest Map</button>':'<button class="btn primary" data-act="map">Back to Quest Map</button>'}</div></section>`;
   later(()=>{for(let i=1;i<=n;i++)setTimeout(SFX.star,280*i)});
+}
+function printStudySheet(){
+  const ps=document.getElementById('print-sheet');if(!ps)return;
+  ps.innerHTML=`<div class="ps-doc">
+    <header><h1>Who Answers? Study Sheet</h1><p>Jonathan Wong · Wharton EMBA, LGST 6420 (Accountable AI) · Facts as of December 2026 · Not legal advice</p></header>
+    <section><h2>1. Who Answers? (Answer Chart)</h2>
+      <table class="ps-table"><thead><tr><th>Party</th><th>When They Answer</th><th>Examples</th></tr></thead>
+      <tbody>${CHART.map(c=>`<tr><td><b>${esc(c.w)}</b></td><td>${esc(c.when)}</td><td>${esc(c.ex)}</td></tr>`).join('')}</tbody></table>
+    </section>
+    <section><h2>2. The 6 Real Cases</h2>
+      ${STAGES.map((s,i)=>`<article class="ps-case"><h3>${i+1}. ${esc(s.name)} (${esc(s.case)})</h3><p><b>Rule:</b> ${esc(s.verdict.rule)}</p><p><b>Status:</b> ${esc(s.verdict.status)}</p></article>`).join('')}
+    </section>
+    <section><h2>3. Key Legal Terms</h2>
+      <div class="ps-terms">${CODEX.map(c=>`<p><b>${esc(c.t)}:</b> ${esc(c.x)}</p>`).join('')}</div>
+    </section>
+  </div>`;
+  try{window.print()}catch(e){}
 }
 function vCodex(){
   const tab=S.codexTab||'codex';
@@ -2076,7 +2195,7 @@ function vCodex(){
   }else if(tab==='card'){
     body=`<div class="card-view">${cardHtml()}</div>`;
   }else{
-    body=`<p class="small">Plain-language legal terms. Clear battles to unlock more.</p>
+    body=`<div class="codex-top"><p class="small">Plain-language legal terms. Clear battles to unlock more.</p><button class="btn ghost small-btn" data-act="print-sheet"><span>Print study sheet</span></button></div>
     <div class="entries">${CODEX.map(c=>S.codex.includes(c.id)?`<article class="entry"><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p></article>`:'<article class="entry locked"><h3>???</h3><p>Clear more battles to unlock this entry.</p></article>').join('')}</div>`;
   }
   app.innerHTML=`<section class="codex"><h2>Codex</h2>
@@ -2087,7 +2206,7 @@ function vEnd(){
   app.innerHTML=`<section class="end"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>The answer chart</h2><p>When AI causes harm, the law looks past the machine to the people and companies behind it. Here is who answers, and when.</p></div></div>
   <div class="chart" style="margin-top:14px">${CHART.map(c=>`<div class="crow${c.never?' never':''}">${sprite(c.r)}<div><b>${esc(c.w)}</b>${esc(c.when)}</div><div class="ex">${esc(c.ex)}</div></div>`).join('')}</div>
   <div class="scroll" style="margin-top:14px"><h3 style="margin-top:0">One more rule</h3><p>Contracts move costs between companies. They do not take away the rights of people who never signed them.</p>
-  <h3>Credits</h3><p>Made with Claude, an AI model. Facts checked against court records and news reports as of December 2026. Not legal advice.</p></div>
+  <h3>Credits</h3><p>Created by Jonathan Wong (Wharton EMBA, LGST 6420 Accountable AI) with Claude and Antigravity. Facts checked against court records and news reports as of December 2026. Not legal advice.</p></div>
   <div class="row"><button class="btn primary" data-act="map">Back to Quest Map</button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button></div></section>`;
   later(()=>confetti(60));
 }
@@ -2138,6 +2257,15 @@ document.addEventListener('click',e=>{
   else if(a==='accept-chal'){if(S.chal){S.chal.mode==='r'?rapidStart(S.chal):endlessStart(S.chal)}}
   else if(a==='copy-card')copyCard();
   else if(a==='png-card')downloadCardPng();
+  else if(a==='whatif'){const idx=+b.dataset.i;S.whatifIdx=S.whatifIdx===idx?-1:idx;render()}
+  else if(a==='print-sheet')printStudySheet();
+  else if(a==='t-stage'){clearBattleTimers();const i=+b.dataset.i;startStage(i)}
+  else if(a==='t-cutscene'){clearBattleTimers();S.phase='intro';S.line=0;S.screen='battle';render()}
+  else if(a==='t-battle'){clearBattleTimers();S.screen='battle';enterTurn(0,true)}
+  else if(a==='t-loophole'){clearBattleTimers();const idx=STAGES[S.st].turns.findIndex(t=>t.kind==='counter');if(idx>=0){S.screen='battle';enterTurn(idx,true)}}
+  else if(a==='t-split'){clearBattleTimers();if(SPLITS[STAGES[S.st].id]){S.screen='battle';S.phase='split';S.splitGuess=50;S.splitLocked=false;S.splitDone=true;S.splitAward=null;render()}}
+  else if(a==='t-verdict'){const st=STAGES[S.st];S.lastStars=S.stars[st.id]||3;S.bonus=0;S.whatifIdx=-1;go('verdict')}
+  else if(a==='t-exit'){S.teach=false;try{const u=new URL(location.href);u.searchParams.delete('teach');history.replaceState(null,'',u.pathname+u.search)}catch(err){}render()}
   else if(a==='next')next();
   else if(a==='skip-intro')enterTurn(0);
   else if(a==='pick'){S.pick=b.dataset.p;render()}
@@ -2236,6 +2364,7 @@ document.addEventListener('keydown',e=>{
 function checkParams(){
   try{
     const p=new URLSearchParams(location.search);
+    if(p.get('teach')==='1'){S.teach=true;S.screen='map'}
     if(p.get('daily')==='1'){S.screen='daily';return}
     const c=p.get('c')||'';
     const m=/^(e|r)-([a-z0-9]{2,10})-(\d{1,3})$/.exec(c);

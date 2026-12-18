@@ -254,7 +254,7 @@ function playAttack(cfg){
 
 let S={screen:'title',st:0,turn:0,line:0,hp:0,harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,combo:0,lastStars:0,bonus:0,
 xp:0,bestCombo:0,loopholes:0,quicks:0,rapidBest:0,endlessBest:0,dailyStreak:0,dailyLast:'',dailyToday:null,gauge:0,stars:{},badges:[],cleared:[],codex:['roles','ai-person'],
-mapSel:0,codexTab:'codex',chal:null,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
+mapSel:0,codexTab:'codex',teach:false,whatifIdx:-1,chal:null,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,
 quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false};
 const KEEP=['xp','bestCombo','loopholes','quicks','rapidBest','endlessBest','dailyStreak','dailyLast','dailyToday','gauge','stars','badges','cleared','codex'];
 function hashSeed(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -269,7 +269,31 @@ function save(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('
 let fx=null,tw=0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function go(s){clearBattleTimers();if(s!=='rapid'){clearInterval(rt);if(R&&R.phase!=='done')R=null}if(s!=='endless'&&E&&E.phase!=='done')E=null;if(s!=='daily'&&D&&D.phase!=='done')D=null;S.screen=s;render();window.scrollTo(0,0);syncMusic()}
-function render(){({title:vTitle,how:vHow,map:vMap,practice:vPractice,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,daily:vDaily,chal:vChal,card:vCard}[S.screen]||vTitle)();updateNav();flush();syncMusic()}
+function render(){({title:vTitle,how:vHow,map:vMap,practice:vPractice,battle:vBattle,verdict:vVerdict,codex:vCodex,end:vEnd,rapid:vRapid,endless:vEndless,daily:vDaily,chal:vChal,card:vCard}[S.screen]||vTitle)();updateNav();renderTeachBar();flush();syncMusic()}
+function renderTeachBar(){
+  const slot=document.getElementById('teach-slot');if(!slot)return;
+  if(!S.teach){slot.innerHTML='';return}
+  const short=['Air Canada','PocketOS','Workday','Tesla','Hugging Face','Unsettled'];
+  const inCase=S.screen==='battle'||S.screen==='verdict';
+  const st=STAGES[S.st];
+  const hasLoop=st&&st.turns.some(t=>t.kind==='counter');
+  const hasSplit=st&&!!SPLITS[st.id];
+  const jumps=inCase?`<span class="tsep" aria-hidden="true">|</span>
+    <button class="tbtn${S.screen==='battle'&&S.phase==='intro'?' on':''}" data-act="t-cutscene">Cutscene</button>
+    <button class="tbtn${S.screen==='battle'&&S.phase==='turn'?' on':''}" data-act="t-battle">Battle</button>
+    ${hasLoop?'<button class="tbtn" data-act="t-loophole">Loophole</button>':''}
+    ${hasSplit?`<button class="tbtn${S.screen==='battle'&&S.phase==='split'?' on':''}" data-act="t-split">Jury Split</button>`:''}
+    <button class="tbtn${S.screen==='verdict'?' on':''}" data-act="t-verdict">Verdict</button>`:'';
+  slot.innerHTML=`<div class="teachbar" role="region" aria-label="Presenter mode controls">
+    <span class="tbadge">PRESENTER</span>
+    ${STAGES.map((s,i)=>`<button class="tbtn${inCase&&S.st===i?' on':''}" data-act="t-stage" data-i="${i}">${i+1} ${short[i]}</button>`).join('')}
+    ${jumps}
+    <span class="tsep" aria-hidden="true">|</span>
+    <button class="tbtn${S.screen==='end'?' on':''}" data-act="end">Chart</button>
+    <button class="tbtn" data-act="print-sheet">Study Sheet</button>
+    <button class="tbtn exit" data-act="t-exit">Exit</button>
+  </div>`;
+}
 function updateNav(){
   const nav=['map','battle','verdict','end'].includes(S.screen)?'map':['practice','daily','rapid','endless','chal'].includes(S.screen)?'practice':['codex','card'].includes(S.screen)?'codex':'';
   document.querySelectorAll('.top nav [data-nav]').forEach(el=>{const on=el.dataset.nav===nav;el.classList.toggle('active',on);on?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current')});
@@ -699,7 +723,7 @@ function vTitle(){
   app.innerHTML=`<section class="title"><div class="poster">${SCENE}<div class="cast bob">${['builder','deployer','vendor','user','ai'].map(n=>sprite(n)).join('')}</div></div>
   <div class="intro"><h1>Who Answers?</h1><p>A pocket RPG about one question: when an AI system causes harm, who is legally responsible?</p><p>Battle six Harm Beasts drawn from real cases. Choose who answers and which legal claim reaches them, break the loopholes companies raise, and climb from Intern to Justice.</p>
   <div class="row"><button class="btn primary" data-act="map">${S.xp?'Continue the quest':'Start the quest'}</button><button class="btn ghost" data-act="how">How to play</button></div>
-  <p class="small">Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
+  <p class="small">Created by Jonathan Wong (Wharton EMBA, LGST 6420). Based on real cases, with sources, as of December 2026. A study tool, not legal advice. Turn on sound or music for the full effect.</p></div></section>`;
 }
 function vHow(){
   const steps=['Each battle opens with an illustrated cutscene of what happened. Use Next or Skip cutscene (S) to jump into battle.','On your turn, pick who answers, then the legal claim that reaches them. Check Evidence (E) or Ask the Owl (H) anytime without losing Quick Bonus time.','When a Loophole appears, pick the rule that breaks it.','Right on the first try is a critical hit. Reach a x5 combo for Fever Mode (2x XP), and answer before the bar drains for the quick bonus.','Right answers charge your Verdict Gauge. At 100%, unleash Precedent Strike (V) to cut a wrong choice, heal 1 victim harm, and score 2x XP.','The AI itself cannot be sued. Attacking it passes right through to the victim.','Use the Practice tab for Daily Docket (same 5 cases for everyone today), Rapid Docket (timed), and New Cases (24 hypotheticals), and open Codex for legal terms, trophies, and your Advocate Card.'];
@@ -739,16 +763,17 @@ function vMap(){
   ${all?'<div class="row"><button class="btn primary" data-act="end"><span>See the answer chart</span></button></div>':''}</section>`;
 }
 function vPractice(){
-  const unlockedEndless=S.cleared.length>=2;
+  const canRapid=S.cleared.length>0||S.teach;
+  const canEndless=S.cleared.length>=2||S.teach;
   const dt=dateKey(0),dDone=S.dailyToday&&S.dailyToday.date===dt;
   app.innerHTML=`<section class="practice"><div class="practice-head"><h2>Practice</h2><p class="small">Extra modes to test the rules outside the 6 real cases.</p></div>
   <div class="quest dailyq featured${dDone?' done':''}"><div class="qi">${sprite('owl')}</div><div class="qt"><b>Daily Docket</b><span>5 seeded cases, same puzzle for everyone today.</span><small>${dDone?`Today: ${S.dailyToday.score}/5 · Streak: ${S.dailyStreak||0}`:`Streak: ${S.dailyStreak||0} · Ready today`}</small></div>
     <button class="btn primary" data-act="daily"><span>${dDone?'Scorecard':'Play'}</span></button></div>
   <div class="practice-grid">
-    <div class="quest rapidq${S.cleared.length?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on cleared cases.</span><small>${S.cleared.length?`Best score: ${S.rapidBest}`:'Clear 1 battle to unlock'}</small></div>
-      ${S.cleared.length?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
-    <div class="quest endlessq${unlockedEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 24 fresh hypothetical cases.</span><small>${unlockedEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
-      ${unlockedEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
+    <div class="quest rapidq${canRapid?' done':''}"><div class="qi">${sprite('medal')}</div><div class="qt"><b>Rapid Docket</b><span>A 60-second lightning round on cleared cases.</span><small>${canRapid?`Best score: ${S.rapidBest}`:'Clear 1 battle to unlock'}</small></div>
+      ${canRapid?'<button class="btn primary" data-act="rapid"><span>Play</span></button>':''}</div>
+    <div class="quest endlessq${canEndless?' done':''}"><div class="qi">${sprite('unsettled')}</div><div class="qt"><b>New Cases</b><span>3-heart survival on 24 fresh hypothetical cases.</span><small>${canEndless?`Best score: ${S.endlessBest||0}`:'Clear 2 battles to unlock'}</small></div>
+      ${canEndless?'<button class="btn primary" data-act="endless"><span>Play</span></button>':''}</div>
   </div></section>`;
 }
 function preloadStageArt(id){
@@ -763,10 +788,10 @@ function startStage(i){
   Object.assign(S,{st:i,turn:0,line:0,hp:total(st),harm:0,phase:'intro',pick:null,msg:'',face:'owl',ok:false,order:null,hits:[],misses:0,turnStart:0,turnMiss:0,aiHit:false,boosted:false,cutOpts:[],hintParties:[],splitGuess:50,splitLocked:false,splitDone:false,splitAward:null,quickReady:false,quickSpent:0,quickSince:0,animating:false,shatteringMinion:false});
   go('battle');
 }
-function enterTurn(i){
+function enterTurn(i,skipSplash){
   const st=STAGES[S.st],t=st.turns[i];
   Object.assign(S,{turn:i,phase:'turn',pick:null,hits:[],turnStart:performance.now(),turnMiss:0,boosted:false,cutOpts:[],hintParties:[],quickReady:false,quickSpent:0,quickSince:0,order:t.options?shuffle(t.options.map((o,k)=>k)):null});
-  if(i===0)later(()=>showBossSplash(st,S.st));
+  if(i===0&&!skipSplash)later(()=>showBossSplash(st,S.st));
   if(t.kind==='counter')later(()=>{SFX.objection();banner('LOOPHOLE!')});
   render();
 }
@@ -1036,23 +1061,47 @@ function lockSplit(){
 function finish(){
   const st=STAGES[S.st];if(!S.cleared.includes(st.id))S.cleared.push(st.id);
   st.unlock.forEach(id=>{if(!S.codex.includes(id))S.codex.push(id)});
-  const n=S.misses===0?3:S.misses<=1?2:1;S.lastStars=n;S.stars[st.id]=Math.max(S.stars[st.id]||0,n);S.bonus=n*50;
+  const n=S.misses===0?3:S.misses<=1?2:1;S.lastStars=n;S.stars[st.id]=Math.max(S.stars[st.id]||0,n);S.bonus=n*50;S.whatifIdx=-1;
   award('first');if(n===3)award('flawless');if(!S.aiHit)award('botproof');
   if(STAGES.every(s=>S.cleared.includes(s.id)))award('docket');if(starTotal()>=18)award('slam');
   gain(S.bonus);save();go('verdict');
 }
 function vVerdict(){
   const st=STAGES[S.st],v=st.verdict,last=st.id==='unsettled',n=S.lastStars||1;
+  const pending=['golem','wyvern','swarm','unsettled'].includes(st.id);
+  const wList=(typeof WHATIFS!=='undefined'&&WHATIFS[st.id])||[];
+  const wi=(S.whatifIdx>=0&&S.whatifIdx<wList.length)?S.whatifIdx:-1;
+  const whatifHtml=wList.length?`<h3>Change one fact (discussion prompts)</h3>
+    <div class="whatif-list">${wList.map((w,idx)=>`<button type="button" class="whatif-btn${wi===idx?' on':''}" data-act="whatif" data-i="${idx}" aria-expanded="${wi===idx}">${esc(w.q)}</button>`).join('')}</div>
+    ${wi>=0?`<div class="whatif-ans"><b>Hypothetical shift:</b> ${esc(wList[wi].a)}</div>`:''}`:'';
   app.innerHTML=`<section class="verdict"><div class="scroll"><h2>${esc(v.title)}</h2>
   <div class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<span class="star${i<=n?' on':''}" style="animation-delay:${i*.28}s">★</span>`).join('')}</div>
   <p class="small">${esc(st.case)} · ${S.misses===0?'a flawless battle':S.misses+' miss'+(S.misses>1?'es':'')} · battle bonus +${S.bonus} XP</p>
   <h3>What really happened</h3>${v.what.map(p=>`<p>${esc(p)}</p>`).join('')}
   <h3>The rule to remember</h3><p class="rule">${esc(v.rule)}</p>
-  <h3>Status</h3><p>${esc(v.status)}</p>
+  ${whatifHtml}
+  <h3>Status <span class="fresh-tag">As of Dec 2026${pending?' · Check for newer rulings':''}</span></h3><p>${esc(v.status)}</p>
   ${st.sources.length?`<h3>Sources</h3><ul>${st.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
   <h3>Codex unlocked</h3><p>${st.unlock.map(id=>esc(CODEX.find(c=>c.id===id).t)).join(', ')}</p></div>
   <div class="row">${last?'<button class="btn primary" data-act="end">See the answer chart</button><button class="btn ghost" data-act="map">Back to Quest Map</button>':'<button class="btn primary" data-act="map">Back to Quest Map</button>'}</div></section>`;
   later(()=>{for(let i=1;i<=n;i++)setTimeout(SFX.star,280*i)});
+}
+function printStudySheet(){
+  const ps=document.getElementById('print-sheet');if(!ps)return;
+  ps.innerHTML=`<div class="ps-doc">
+    <header><h1>Who Answers? Study Sheet</h1><p>Jonathan Wong · Wharton EMBA, LGST 6420 (Accountable AI) · Facts as of December 2026 · Not legal advice</p></header>
+    <section><h2>1. Who Answers? (Answer Chart)</h2>
+      <table class="ps-table"><thead><tr><th>Party</th><th>When They Answer</th><th>Examples</th></tr></thead>
+      <tbody>${CHART.map(c=>`<tr><td><b>${esc(c.w)}</b></td><td>${esc(c.when)}</td><td>${esc(c.ex)}</td></tr>`).join('')}</tbody></table>
+    </section>
+    <section><h2>2. The 6 Real Cases</h2>
+      ${STAGES.map((s,i)=>`<article class="ps-case"><h3>${i+1}. ${esc(s.name)} (${esc(s.case)})</h3><p><b>Rule:</b> ${esc(s.verdict.rule)}</p><p><b>Status:</b> ${esc(s.verdict.status)}</p></article>`).join('')}
+    </section>
+    <section><h2>3. Key Legal Terms</h2>
+      <div class="ps-terms">${CODEX.map(c=>`<p><b>${esc(c.t)}:</b> ${esc(c.x)}</p>`).join('')}</div>
+    </section>
+  </div>`;
+  try{window.print()}catch(e){}
 }
 function vCodex(){
   const tab=S.codexTab||'codex';
@@ -1064,7 +1113,7 @@ function vCodex(){
   }else if(tab==='card'){
     body=`<div class="card-view">${cardHtml()}</div>`;
   }else{
-    body=`<p class="small">Plain-language legal terms. Clear battles to unlock more.</p>
+    body=`<div class="codex-top"><p class="small">Plain-language legal terms. Clear battles to unlock more.</p><button class="btn ghost small-btn" data-act="print-sheet"><span>Print study sheet</span></button></div>
     <div class="entries">${CODEX.map(c=>S.codex.includes(c.id)?`<article class="entry"><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p></article>`:'<article class="entry locked"><h3>???</h3><p>Clear more battles to unlock this entry.</p></article>').join('')}</div>`;
   }
   app.innerHTML=`<section class="codex"><h2>Codex</h2>
@@ -1075,7 +1124,7 @@ function vEnd(){
   app.innerHTML=`<section class="end"><div class="win howbox"><div class="face">${sprite('owl')}</div><div><h2>The answer chart</h2><p>When AI causes harm, the law looks past the machine to the people and companies behind it. Here is who answers, and when.</p></div></div>
   <div class="chart" style="margin-top:14px">${CHART.map(c=>`<div class="crow${c.never?' never':''}">${sprite(c.r)}<div><b>${esc(c.w)}</b>${esc(c.when)}</div><div class="ex">${esc(c.ex)}</div></div>`).join('')}</div>
   <div class="scroll" style="margin-top:14px"><h3 style="margin-top:0">One more rule</h3><p>Contracts move costs between companies. They do not take away the rights of people who never signed them.</p>
-  <h3>Credits</h3><p>Made with Claude, an AI model. Facts checked against court records and news reports as of December 2026. Not legal advice.</p></div>
+  <h3>Credits</h3><p>Created by Jonathan Wong (Wharton EMBA, LGST 6420 Accountable AI) with Claude and Antigravity. Facts checked against court records and news reports as of December 2026. Not legal advice.</p></div>
   <div class="row"><button class="btn primary" data-act="map">Back to Quest Map</button><button class="btn ghost" data-act="card"><span>Advocate Card</span></button></div></section>`;
   later(()=>confetti(60));
 }
@@ -1126,6 +1175,15 @@ document.addEventListener('click',e=>{
   else if(a==='accept-chal'){if(S.chal){S.chal.mode==='r'?rapidStart(S.chal):endlessStart(S.chal)}}
   else if(a==='copy-card')copyCard();
   else if(a==='png-card')downloadCardPng();
+  else if(a==='whatif'){const idx=+b.dataset.i;S.whatifIdx=S.whatifIdx===idx?-1:idx;render()}
+  else if(a==='print-sheet')printStudySheet();
+  else if(a==='t-stage'){clearBattleTimers();const i=+b.dataset.i;startStage(i)}
+  else if(a==='t-cutscene'){clearBattleTimers();S.phase='intro';S.line=0;S.screen='battle';render()}
+  else if(a==='t-battle'){clearBattleTimers();S.screen='battle';enterTurn(0,true)}
+  else if(a==='t-loophole'){clearBattleTimers();const idx=STAGES[S.st].turns.findIndex(t=>t.kind==='counter');if(idx>=0){S.screen='battle';enterTurn(idx,true)}}
+  else if(a==='t-split'){clearBattleTimers();if(SPLITS[STAGES[S.st].id]){S.screen='battle';S.phase='split';S.splitGuess=50;S.splitLocked=false;S.splitDone=true;S.splitAward=null;render()}}
+  else if(a==='t-verdict'){const st=STAGES[S.st];S.lastStars=S.stars[st.id]||3;S.bonus=0;S.whatifIdx=-1;go('verdict')}
+  else if(a==='t-exit'){S.teach=false;try{const u=new URL(location.href);u.searchParams.delete('teach');history.replaceState(null,'',u.pathname+u.search)}catch(err){}render()}
   else if(a==='next')next();
   else if(a==='skip-intro')enterTurn(0);
   else if(a==='pick'){S.pick=b.dataset.p;render()}
@@ -1224,6 +1282,7 @@ document.addEventListener('keydown',e=>{
 function checkParams(){
   try{
     const p=new URLSearchParams(location.search);
+    if(p.get('teach')==='1'){S.teach=true;S.screen='map'}
     if(p.get('daily')==='1'){S.screen='daily';return}
     const c=p.get('c')||'';
     const m=/^(e|r)-([a-z0-9]{2,10})-(\d{1,3})$/.exec(c);
