@@ -26,22 +26,7 @@ function sprite(n,cls){
   const sz=d.px.length;
   return `<svg viewBox="0 0 ${sz} ${sz}" shape-rendering="crispEdges" aria-hidden="true" class="spr${cls?' '+cls:''}">${f2?`<g class="f1">${f1}</g><g class="f2">${f2}</g>`:f1}</svg>`;
 }
-const SCENE=`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
-<rect width="320" height="200" fill="url(#sky)"/>
-<g class="star-twinkle" style="fill:var(--star)"><rect x="24" y="18" width="2" height="2"/><rect x="70" y="40" width="2" height="2"/><rect x="118" y="14" width="2" height="2"/><rect x="164" y="34" width="2" height="2"/><rect x="204" y="12" width="2" height="2"/><rect x="292" y="30" width="2" height="2"/><rect x="40" y="62" width="1" height="1"/><rect x="140" y="56" width="1" height="1"/><rect x="300" y="64" width="1" height="1"/></g>
-<g class="cloud-drift" fill="#ffffffaa"><rect x="36" y="34" width="32" height="8" rx="2"/><rect x="44" y="28" width="18" height="8" rx="2"/><rect x="196" y="44" width="26" height="6" rx="2"/><rect x="202" y="39" width="14" height="6" rx="2"/></g>
-<circle cx="256" cy="46" r="17" style="fill:var(--orb)"/>
-<path d="M0 128 L36 92 L66 112 L104 70 L146 108 L186 78 L226 110 L268 84 L320 116 L320 200 L0 200Z" style="fill:var(--mtn2)"/>
-<path d="M0 150 L56 120 L114 140 L176 116 L236 142 L320 124 L320 200 L0 200Z" style="fill:var(--mtn1)"/>
-<g transform="translate(118 74)" stroke="#1b1b2f" stroke-width="2">
-<polygon points="42,0 0,20 84,20" fill="#ece6d4"/><rect x="4" y="20" width="76" height="6" fill="#d8d1bd"/>
-<rect x="10" y="26" width="8" height="34" fill="#f5f1e4"/><rect x="26" y="26" width="8" height="34" fill="#f5f1e4"/><rect x="50" y="26" width="8" height="34" fill="#f5f1e4"/><rect x="66" y="26" width="8" height="34" fill="#f5f1e4"/>
-<rect x="37" y="36" width="10" height="24" fill="#5a3a26"/><rect x="0" y="60" width="84" height="6" fill="#d8d1bd"/><rect x="-6" y="66" width="96" height="6" fill="#c7bfa9"/>
-<circle cx="42" cy="12" r="3" fill="#ffd23f"/></g>
-<rect y="156" width="320" height="44" style="fill:var(--grass2)"/>
-<path d="M148 200 L158 152 L168 152 L186 200Z" style="fill:var(--path)"/>
-</svg>`;
+const SCENE='<img class="poster-img" src="/assets/bg-title.webp" alt="" decoding="async">';
 
 const ARENAS={
 phantom:`<img class="arena-img" src="/assets/bg-phantom.webp" alt="" decoding="async"><svg class="arena-particles" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

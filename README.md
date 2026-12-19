@@ -4,7 +4,7 @@ A 16-bit pocket RPG about one question: when an AI system causes harm, who is le
 
 Live demo: https://who-answers-production.up.railway.app/
 
-Created by **Jonathan Wong** (Wharton EMBA, LGST 6420 Accountable AI) with Claude and Antigravity. Facts checked against court records and news reports as of December 2026. A study tool, not legal advice.
+Created by **Jonathan Wong** (WEMBA 51, LGST 6420 Accountable AI) with Claude and Antigravity. Facts checked against court records and news reports as of December 2026. A study tool, not legal advice.
 
 ## Features
 
@@ -33,7 +33,7 @@ Created by **Jonathan Wong** (Wharton EMBA, LGST 6420 Accountable AI) with Claud
 - `src/sprites.js`: 2-frame pixel-art sprites, title scene, and battle arena layers.
 - `src/engine.js`: State, audio synth, combat choreography, Practice modes, Presenter Mode, Advocate Card PNG export, and printing.
 - `src/styles.css`: Day/Night themes, responsive desktop and 375px mobile layouts, animations, reduced-motion rules, and print CSS.
-- `assets/`: 26 optimized 960x540 `.webp` battleground and cutscene illustrations.
+- `assets/`: 29 optimized 960x540 `.webp` battleground and cutscene illustrations.
 - `build.mjs`: Bundles `src/` into the single self-contained `index.html`.
 - `server.js`: Zero-dependency Node static server (serves `index.html`, `/assets/*.webp`, and `/healthz` with strict CSP headers).
 

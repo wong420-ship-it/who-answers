@@ -63,7 +63,7 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 
 .title{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
 .poster{position:relative;aspect-ratio:16/10;border:3px solid var(--edge);border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px var(--win2),0 10px 0 #0003}
-.poster>svg{width:100%;height:100%}
+.poster>svg,.poster>img.poster-img{width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block}
 .cast{position:absolute;left:4%;right:4%;bottom:5%;display:flex;justify-content:space-around;align-items:flex-end}
 .cast svg{width:15%;max-width:92px}
 .cloud-drift{animation:cloud 24s linear infinite}
@@ -92,7 +92,8 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .mapmeta .lv{font:10px/1.4 "Press Start 2P",ui-monospace,monospace}
 .mapmeta .xpbar{width:110px;min-width:90px;max-width:140px;flex:none}
 .world{position:relative;width:100%;aspect-ratio:21/8;max-height:330px;border:3px solid var(--edge);border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px var(--win2),0 8px 0 #0003;margin:10px 0;background:linear-gradient(var(--sky1),var(--sky2) 45%,var(--grass1) 45%,var(--grass2))}
-.world>svg{position:absolute;inset:0;width:100%;height:100%}
+.world>img.world-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.world>svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .mnode{position:absolute;transform:translate(-50%,-50%);z-index:2;display:grid;justify-items:center;gap:2px;padding:4px 6px;border-radius:10px;border:2px solid var(--edge);background:#0a0f2cd9;color:#fff;box-shadow:0 3px 0 #0007;transition:transform .14s,border-color .14s}
 .mnode:hover{transform:translate(-50%,-54%) scale(1.06);border-color:var(--gold)}
 .mnode.sel{border-color:var(--gold);box-shadow:0 0 0 3px #ffd23f66,0 4px 0 #0008;transform:translate(-50%,-54%) scale(1.08);z-index:3}
@@ -211,6 +212,106 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .proj{position:absolute;width:24px;height:24px;margin:-12px;pointer-events:none;transition:left .2s cubic-bezier(.2,.7,.4,1),top .2s cubic-bezier(.2,.7,.4,1),transform .2s}
 .slash{position:absolute;width:64px;height:64px;margin:-32px;pointer-events:none;animation:slashPop .32s ease-out forwards}
 @keyframes slashPop{0%{opacity:0;transform:scale(.4) rotate(-25deg)}35%{opacity:1;transform:scale(1.15) rotate(0)}100%{opacity:0;transform:scale(1.35) rotate(8deg)}}
+
+/* epic 16-bit combat VFX */
+.vfx-dim{position:absolute;inset:0;background:radial-gradient(circle at 68% 42%,#0a0f2c1a 0%,#0a0f2ca8 72%,#050714d8 100%);pointer-events:none;animation:vfxDim .42s ease-out forwards}
+.vfx-dim.super{background:radial-gradient(circle at 68% 42%,#ffd23f22 0%,#0a0f2cc4 58%,#040610ec 100%);animation:vfxDim .78s ease-out forwards}
+@keyframes vfxDim{0%{opacity:0}18%{opacity:1}78%{opacity:1}100%{opacity:0}}
+
+.vfx-tech{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:5px 12px;border-radius:6px;background:#0a0f2cef;border:2px solid var(--gold);color:#fff;font:11px/1.3 "Press Start 2P",ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 #000a,0 0 14px #ffd23f88;pointer-events:none;z-index:8;animation:vfxTech .76s cubic-bezier(.16,1.25,.35,1) forwards}
+.vfx-tech.gold{border-color:#ffd23f;color:#ffd23f;box-shadow:0 3px 0 #000a,0 0 18px #ffd23faa}
+.vfx-tech.mint{border-color:#5ff2c8;color:#5ff2c8;box-shadow:0 3px 0 #000a,0 0 16px #5ff2c888}
+.vfx-tech.red{border-color:#ff5a5f;color:#ff8a8e;box-shadow:0 3px 0 #000a,0 0 16px #ff5a5f88}
+@keyframes vfxTech{0%{opacity:0;transform:translate(-50%,-16px) scale(.85)}16%{opacity:1;transform:translate(-50%,0) scale(1.06)}28%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-6px) scale(.96)}}
+
+.vfx-aura{position:absolute;width:72px;height:72px;margin:-36px;pointer-events:none;animation:vfxAura .38s ease-out forwards}
+.vfx-aura svg{width:100%;height:100%;display:block}
+@keyframes vfxAura{0%{opacity:0;transform:scale(.45) rotate(0deg)}35%{opacity:1;transform:scale(1.1) rotate(90deg)}100%{opacity:0;transform:scale(1.55) rotate(180deg)}}
+
+.vfx-beam{position:absolute;transform-origin:0 50%;border-radius:99px;pointer-events:none;animation:vfxBeam .28s ease-out forwards}
+.vfx-beam-core{position:absolute;inset:25% 0;border-radius:99px}
+.vfx-muzzle{position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;transform:rotate(45deg);border-radius:2px}
+@keyframes vfxBeam{0%{opacity:0;transform-origin:0 50%;filter:brightness(1.8)}15%{opacity:1}65%{opacity:1;filter:brightness(1.4)}100%{opacity:0;filter:brightness(1)}}
+
+.vfx-bolt{position:absolute;width:116px;margin-left:-58px;pointer-events:none;filter:drop-shadow(0 0 10px #7fe3ff);animation:vfxBolt .34s steps(4,end) forwards}
+.vfx-bolt svg{width:100%;height:100%;display:block}
+@keyframes vfxBolt{0%{opacity:0;transform:scaleX(.35)}14%{opacity:1;transform:scaleX(1.25)}34%{opacity:.35;transform:scaleX(.7)}52%{opacity:1;transform:scaleX(1.1)}100%{opacity:0;transform:scaleX(.2)}}
+
+.vfx-pillar{position:absolute;width:54px;margin-left:-27px;pointer-events:none;opacity:.85;animation:vfxPillar .46s ease-out forwards}
+@keyframes vfxPillar{0%{opacity:0;transform:scaleX(.2)}28%{opacity:.9;transform:scaleX(1)}60%{opacity:.95;transform:scaleX(1.25)}100%{opacity:0;transform:scaleX(1.6)}}
+
+.vfx-gavel{position:absolute;width:78px;height:78px;margin:-39px;pointer-events:none;filter:drop-shadow(0 4px 0 #0a0f2c) drop-shadow(0 0 12px #ffd23faa);animation:vfxGavelSlam .46s cubic-bezier(.3,0,.7,1) forwards}
+.vfx-gavel svg{width:100%;height:100%;display:block}
+@keyframes vfxGavelSlam{0%{opacity:0;transform:translateY(-130px) rotate(32deg) scale(1.15)}45%{opacity:1;transform:translateY(-28px) rotate(10deg) scale(1.1)}58%{opacity:1;transform:translateY(6px) rotate(-18deg) scale(1.2)}72%{opacity:1;transform:translateY(0) rotate(-10deg) scale(1)}100%{opacity:0;transform:translateY(-8px) rotate(-10deg) scale(1.12)}}
+
+.vfx-slash{position:absolute;width:96px;height:96px;margin:-48px;pointer-events:none;filter:drop-shadow(0 0 8px #ffffffaa);animation:vfxSlash .34s ease-out forwards}
+.vfx-slash.big{width:132px;height:132px;margin:-66px;animation-duration:.4s}
+.vfx-slash svg{width:100%;height:100%;display:block}
+@keyframes vfxSlash{0%{opacity:0;transform:scale(.35) rotate(-28deg)}28%{opacity:1;transform:scale(1.12) rotate(0deg)}100%{opacity:0;transform:scale(1.38) rotate(10deg)}}
+
+/* ultimate technique dual-canvas, cinema letterbox, manga cut-in */
+.arena-back-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.arena.ult-active{transform:scale(1.02);transition:transform .24s cubic-bezier(.16,1,.3,1)}
+.vfx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;image-rendering:pixelated}
+.arena-back-fx .vfx-canvas{z-index:1}
+.mem.hero-cast{animation:heroCast .76s cubic-bezier(.18,.85,.28,1)}
+.mem.hero-cast svg{filter:drop-shadow(0 0 12px #ffd23f) drop-shadow(0 0 22px #5ff2c8) brightness(1.35)}
+.mem.hero-vanish{opacity:.14;transition:opacity .12s}
+@keyframes heroCast{0%{transform:none}24%{transform:translate(-6px,-18px) scale(1.22)}48%{transform:translate(16px,-14px) scale(1.26)}74%{transform:translate(28px,-6px) scale(1.18)}100%{transform:none}}
+.vfx-ghost{position:absolute;width:58px;height:58px;margin:-29px;pointer-events:none;z-index:6;animation:vfxGhost .34s ease-out forwards}
+.vfx-ghost svg{width:100%;height:100%;display:block}
+@keyframes vfxGhost{0%{opacity:.85;transform:scale(1.18)}100%{opacity:0;transform:scale(.9)}}
+
+.vfx-lbox-t,.vfx-lbox-b{position:absolute;left:0;right:0;height:14px;background:#050712;z-index:8;pointer-events:none}
+.vfx-lbox-t{top:0;border-bottom:1px solid #ffd23f44;animation:vfxLboxT 1.58s ease-out forwards}
+.vfx-lbox-b{bottom:0;border-top:1px solid #ffd23f44;animation:vfxLboxB 1.58s ease-out forwards}
+@keyframes vfxLboxT{0%{transform:translateY(-100%)}10%{transform:none}86%{transform:none}100%{transform:translateY(-100%)}}
+@keyframes vfxLboxB{0%{transform:translateY(100%)}10%{transform:none}86%{transform:none}100%{transform:translateY(100%)}}
+
+.vfx-cutin{position:absolute;top:50%;left:0;right:0;height:112px;margin-top:-56px;z-index:9;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 20px;background:repeating-linear-gradient(-22deg,#070c26f5 0 18px,#14266bf5 18px 34px);background-size:200% 100%;border-top:4px solid var(--c1,#ffd23f);border-bottom:4px solid var(--c2,#5ff2c8);box-shadow:0 0 36px #000e,inset 0 0 24px var(--c1,#ffd23f55);animation:vfxCutIn .66s cubic-bezier(.14,1.08,.28,1) forwards,vfxStripe .66s linear infinite}
+.vfx-cutin.super{height:122px;margin-top:-61px;background:repeating-linear-gradient(-22deg,#241404f6 0 18px,#522c06f6 18px 34px);background-size:200% 100%;border-top:4px solid #ffd23f;border-bottom:4px solid #ffffff;box-shadow:0 0 42px #ffd23faa,inset 0 0 30px #ffd23f77}
+@keyframes vfxStripe{from{background-position:0 0}to{background-position:120px 0}}
+.vfx-cutin-spr{position:relative;flex:none;display:grid;place-items:center}
+.vfx-cutin-spr svg{width:92px;height:92px;filter:drop-shadow(0 0 14px var(--c1,#ffd23f)) drop-shadow(0 4px 0 #0a0f2c);animation:vfxCutSpr .64s ease-out forwards}
+.vfx-glint{position:absolute;top:24%;left:48%;width:32px;height:32px;margin:-16px;pointer-events:none;background:radial-gradient(circle,#fff 0%,var(--c1,#ffd23f) 32%,transparent 70%);animation:vfxGlint .55s ease-out forwards}
+.vfx-glint::before,.vfx-glint::after{content:"";position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%)}
+.vfx-glint::before{width:46px;height:3px}
+.vfx-glint::after{width:3px;height:46px}
+@keyframes vfxGlint{0%{opacity:0;transform:scale(.2) rotate(0)}28%{opacity:1;transform:scale(1.25) rotate(12deg)}100%{opacity:0;transform:scale(.4) rotate(45deg)}}
+.vfx-cutin-txt{min-width:0;display:grid;gap:4px;text-align:left;justify-items:start}
+.vfx-stamp{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--c1,#ffd23f);color:#0a0f2c;font:9px/1.3 "Press Start 2P",ui-monospace,monospace;letter-spacing:.04em;transform:skewX(-10deg);box-shadow:0 2px 0 #000}
+.vfx-cutin-sub{font:10px/1.3 "Press Start 2P",ui-monospace,monospace;color:var(--c1,#5ff2c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 2px 0 #000}
+.vfx-cutin-title{font:clamp(12px,2.4vw,19px)/1.25 "Press Start 2P",ui-monospace,monospace;color:#fff;text-shadow:0 3px 0 #0a0f2c,0 0 16px var(--c2,#ffd23f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vfx-cutin.super .vfx-cutin-title{color:#ffd23f;text-shadow:0 3px 0 #1b1b2f,0 0 20px #ffd23f}
+@keyframes vfxCutIn{0%{opacity:0;transform:translateX(-100%) skewX(-12deg)}14%{opacity:1;transform:translateX(0) skewX(-6deg)}84%{opacity:1;transform:translateX(0) skewX(-6deg)}100%{opacity:0;transform:translateX(100%) skewX(-12deg)}}
+@keyframes vfxCutSpr{0%{transform:scale(.6) translateX(-18px)}22%{transform:scale(1.14) translateX(0)}82%{transform:scale(1.06) translateX(4px)}100%{transform:scale(1.22) translateX(18px)}}
+@media(max-width:520px){
+  .vfx-cutin{height:78px;margin-top:-39px;gap:10px;padding:0 10px}
+  .vfx-cutin.super{height:86px;margin-top:-43px}
+  .vfx-cutin-spr svg{width:62px;height:62px}
+  .vfx-stamp{font-size:7px;padding:1px 6px}
+  .vfx-cutin-sub{font-size:8px}
+  .vfx-cutin-title{font-size:11px}
+}
+
+.vfx-ring{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid #fff;pointer-events:none;animation:vfxRing .42s ease-out forwards}
+.vfx-ring.big{width:56px;height:56px;margin:-28px;border-width:5px;animation-duration:.52s}
+@keyframes vfxRing{0%{opacity:1;transform:scale(.35)}100%{opacity:0;transform:scale(3.1)}}
+
+.vfx-shard{position:absolute;width:18px;height:18px;margin:-9px;pointer-events:none;filter:drop-shadow(0 0 4px #5ff2c8);animation:vfxShard .52s cubic-bezier(.15,.75,.35,1) forwards}
+.vfx-shard svg{width:100%;height:100%;display:block}
+@keyframes vfxShard{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.45)}}
+
+.vfx-sigil{position:absolute;width:142px;height:142px;margin:-71px;pointer-events:none;filter:drop-shadow(0 0 14px #ffd23faa);animation:vfxSigil .76s ease-out forwards}
+.vfx-sigil svg{width:100%;height:100%;display:block}
+@keyframes vfxSigil{0%{opacity:0;transform:scale(.3) rotate(-60deg)}24%{opacity:1;transform:scale(1.05) rotate(0deg)}75%{opacity:.9;transform:scale(1.1) rotate(35deg)}100%{opacity:0;transform:scale(1.45) rotate(65deg)}}
+
+.vfx-shield{position:absolute;width:96px;height:96px;margin:-48px;pointer-events:none;filter:drop-shadow(0 0 10px #7fe3ff);animation:vfxShield .44s ease-out forwards}
+.vfx-shield svg{width:100%;height:100%;display:block}
+@keyframes vfxShield{0%{opacity:0;transform:scale(.45)}28%{opacity:1;transform:scale(1.1)}70%{opacity:.8;transform:scale(1.2)}100%{opacity:0;transform:scale(1.45)}}
+
+.vfx-orb{position:absolute;width:28px;height:28px;margin:-14px;pointer-events:none;z-index:6}
+.vfx-orb svg{width:100%;height:100%;display:block}
 
 .box{display:flex;gap:12px;align-items:flex-start;min-height:118px;cursor:pointer;position:relative}
 .dlg-txt{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:84px}

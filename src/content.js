@@ -248,24 +248,9 @@ function worldSvg(){
   const pts=NODES.map(n=>({x:n.x*6.4,y:n.y*2.8}));
   const segs=pts.slice(0,-1).map((p,i)=>{
     const q=pts[i+1],done=S.cleared.includes(STAGES[i].id);
-    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${done?'#ffd23f':'#ead39a'}" stroke-width="6" stroke-dasharray="8 6" stroke-linecap="round"/>`;
+    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${done?'#ffd23f':'#fff4d2'}" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round"/>`;
   }).join('');
-  return `<svg viewBox="0 0 640 280" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-    <defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
-    <rect width="640" height="280" fill="url(#wsky)"/>
-    <circle cx="540" cy="42" r="20" style="fill:var(--orb)"/>
-    <g class="cloud-drift" fill="#ffffff99"><rect x="64" y="28" width="44" height="10"/><rect x="74" y="20" width="24" height="8"/><rect x="340" y="22" width="38" height="8"/><rect x="350" y="16" width="18" height="6"/></g>
-    <path d="M0 120 L70 72 L145 108 L230 62 L320 106 L410 66 L500 102 L580 56 L640 88 L640 280 L0 280Z" style="fill:var(--mtn2)"/>
-    <path d="M0 144 L95 110 L195 138 L295 102 L405 136 L515 96 L640 126 L640 280 L0 280Z" style="fill:var(--mtn1)"/>
-    <rect y="138" width="640" height="142" style="fill:var(--grass1)"/>
-    <path d="M0 212 Q180 186 360 216 T640 198 L640 280 L0 280Z" style="fill:var(--grass2)"/>
-    <g opacity=".45" fill="#1b1b2f">
-      <rect x="64" y="176" width="38" height="20"/><rect x="166" y="84" width="38" height="24"/>
-      <rect x="276" y="176" width="38" height="24"/><rect x="378" y="80" width="38" height="20"/>
-      <rect x="474" y="172" width="38" height="24"/><polygon points="570,56 544,74 596,74"/><rect x="550" y="74" width="40" height="22"/>
-    </g>
-    ${segs}
-  </svg>`;
+  return `<img class="world-img" src="/assets/bg-map.webp" alt="" decoding="async"><svg viewBox="0 0 640 280" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${segs}</svg>`;
 }
 const HYPOS=[
 {id:'hosp',title:'Hospital Triage Bot',tag:'Healthcare chatbot',spr:'phantom',loophole:false,

@@ -19,7 +19,7 @@ golem:[
 ],
 wyvern:[
   {caption:'APRIL 2019 · KEY LARGO',img:'/assets/cs-wyvern-0.webp'},
-  {caption:'DROPPED PHONE & STOP SIGN',img:'/assets/cs-wyvern-1.webp'},
+  {caption:'DROPPED PHONE & STOP SIGN',img:'/assets/cs-wyvern-1.webp?v=2'},
   {caption:'FATAL IMPACT AT THE END OF THE ROAD',sfx:'alarm',img:'/assets/cs-wyvern-2.webp'}
 ],
 swarm:[
@@ -28,12 +28,7 @@ swarm:[
   {caption:'BREACH AT HUGGING FACE',sfx:'alarm',stamp:{text:'INTRUSION ALERT',pulse:true},img:'/assets/cs-swarm-2.webp'}
 ],
 unsettled:[
-  {caption:'INTO THE LEGAL FOG',svg:`<svg viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
-    <rect width="320" height="180" fill="#505880"/>
-    <g class="fog1" fill="#d6dcf555"><rect x="0" y="54" width="320" height="24"/><rect x="20" y="106" width="280" height="22"/></g>
-    <g fill="#aeb6dc"><rect x="30" y="28" width="24" height="152"/><rect x="266" y="28" width="24" height="152"/></g>
-    <text x="160" y="96" text-anchor="middle" fill="#ffd23f" font-family="monospace" font-size="14" font-weight="bold">UNSETTLED GROUND</text>
-  </svg>`},
+  {caption:'INTO THE LEGAL FOG',img:'/assets/cs-unsettled-0.webp'},
   {caption:'FOUR OPEN QUESTIONS',img:'/assets/cs-unsettled-1.webp'},
   {caption:'THE UNSETTLED RISES',img:'/assets/cs-unsettled-2.webp'}
 ]
