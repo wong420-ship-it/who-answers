@@ -162,7 +162,22 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .pips i{width:14px;height:14px;border:2px solid #fff;border-radius:3px;background:var(--red);transition:transform .2s,background .2s}
 .pips i.off{background:#0008;transform:scale(.85)}
 .party{grid-area:party;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:8px}
-.mem{width:82px}
+.mem{position:relative;width:82px;background:none;border:0;padding:4px 2px;border-radius:10px;cursor:default;transition:transform .18s,opacity .18s}
+.mem:disabled{opacity:1;cursor:default}
+.mem.can-pick{cursor:pointer}
+.mem.can-pick:hover{transform:translateY(-5px) scale(1.06)}
+.mem.can-pick:hover .tag{border-color:var(--gold);color:var(--gold)}
+.mem.hinted svg{filter:drop-shadow(0 0 10px var(--mint)) drop-shadow(0 3px 0 #0a0f2c88)}
+.mem.hinted .tag{border-color:var(--mint);color:var(--mint)}
+.mem.picked{transform:translateY(-8px) scale(1.1);z-index:3}
+.mem.picked svg{filter:drop-shadow(0 0 12px var(--gold)) drop-shadow(0 3px 0 #0a0f2c)}
+.mem.picked .tag{border-color:var(--gold);background:#1b2560;color:var(--gold);box-shadow:0 0 10px #ffd23f88}
+.mem.dimmed{opacity:.52}
+.mem.can-pick.dimmed:hover{opacity:.95}
+.mem-cur{font:11px/1 "Press Start 2P",ui-monospace,monospace;color:var(--gold);text-shadow:0 2px 0 #000,0 0 8px #ffd23faa;opacity:0;transform:translateY(-4px);transition:opacity .14s;pointer-events:none}
+.mem.can-pick:hover .mem-cur{opacity:.65}
+.mem.picked .mem-cur{opacity:1;animation:curBob .65s ease-in-out infinite alternate}
+@keyframes curBob{from{transform:translateY(-6px)}to{transform:translateY(1px)}}
 .mem svg{width:58px;filter:drop-shadow(0 3px 0 #0a0f2c88)}
 .mem small{font-size:13px;color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000}
 .victim{grid-area:victim;display:flex;align-items:center;gap:10px;background:#0a0f2ce6;color:#fff;border:2px solid #ffffff33;border-radius:8px;padding:6px 12px;font-size:16px}
@@ -206,7 +221,11 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 @keyframes shatter{20%{transform:scale(1.18);filter:brightness(3)}100%{opacity:0;transform:scale(1.5) rotate(12deg);filter:brightness(4)}}
 .victim.vhurt{animation:vhurt .45s}
 @keyframes vhurt{20%{background:#9e1828;transform:scale(1.02)}}
-.foe.main.dead svg{animation:die .9s steps(6) forwards}
+.foe.main.stagger svg{animation:foeStagger .22s steps(2,end) infinite;filter:brightness(1.35) drop-shadow(0 0 10px #ff5a5f)}
+@keyframes foeStagger{0%{transform:translate(-3px,0);opacity:.85}50%{transform:translate(3px,-2px);opacity:1}100%{transform:translate(-2px,1px);opacity:.78}}
+.foe.main.collapsing svg{animation:foeCollapse .11s steps(2,end) infinite;filter:brightness(2.2) contrast(1.4) drop-shadow(0 0 16px #ffd23f)}
+@keyframes foeCollapse{0%{transform:translate(-8px,2px) scale(1.04)}50%{transform:translate(8px,-3px) scale(.98)}100%{transform:translate(-6px,-2px) scale(1.06)}}
+.foe.main.dead svg{animation:die .45s steps(5) forwards}
 @keyframes die{to{opacity:0;transform:scale(1.4) translateY(-10px);filter:brightness(3)}}
 
 .proj{position:absolute;width:24px;height:24px;margin:-12px;pointer-events:none;transition:left .2s cubic-bezier(.2,.7,.4,1),top .2s cubic-bezier(.2,.7,.4,1),transform .2s}
@@ -270,6 +289,9 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 
 .vfx-cutin{position:absolute;top:50%;left:0;right:0;height:112px;margin-top:-56px;z-index:9;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 20px;background:repeating-linear-gradient(-22deg,#070c26f5 0 18px,#14266bf5 18px 34px);background-size:200% 100%;border-top:4px solid var(--c1,#ffd23f);border-bottom:4px solid var(--c2,#5ff2c8);box-shadow:0 0 36px #000e,inset 0 0 24px var(--c1,#ffd23f55);animation:vfxCutIn .66s cubic-bezier(.14,1.08,.28,1) forwards,vfxStripe .66s linear infinite}
 .vfx-cutin.super{height:122px;margin-top:-61px;background:repeating-linear-gradient(-22deg,#241404f6 0 18px,#522c06f6 18px 34px);background-size:200% 100%;border-top:4px solid #ffd23f;border-bottom:4px solid #ffffff;box-shadow:0 0 42px #ffd23faa,inset 0 0 30px #ffd23f77}
+.vfx-cutin.foe{flex-direction:row-reverse;background:repeating-linear-gradient(22deg,#280612f5 0 18px,#590d22f5 18px 34px);background-size:200% 100%;animation:vfxCutInFoe .62s cubic-bezier(.14,1.08,.28,1) forwards,vfxStripe .62s linear infinite}
+.vfx-cutin.foe .vfx-cutin-txt{text-align:right;justify-items:end}
+@keyframes vfxCutInFoe{0%{opacity:0;transform:translateX(100%) skewX(12deg)}14%{opacity:1;transform:translateX(0) skewX(6deg)}84%{opacity:1;transform:translateX(0) skewX(6deg)}100%{opacity:0;transform:translateX(-100%) skewX(12deg)}}
 @keyframes vfxStripe{from{background-position:0 0}to{background-position:120px 0}}
 .vfx-cutin-spr{position:relative;flex:none;display:grid;place-items:center}
 .vfx-cutin-spr svg{width:92px;height:92px;filter:drop-shadow(0 0 14px var(--c1,#ffd23f)) drop-shadow(0 4px 0 #0a0f2c);animation:vfxCutSpr .64s ease-out forwards}
@@ -462,8 +484,9 @@ main{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 40px}
 .cs-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 4px}
 .cs-cap{font:11px/1.4 "Press Start 2P",ui-monospace,monospace;color:var(--gold)}
 .cs-dots{display:flex;gap:6px;align-items:center}
-.cs-dots i{width:10px;height:10px;border-radius:3px;background:#ffffff33;border:1px solid #ffffff66}
-.cs-dots i.on{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+.cs-dot,.cs-dots i{width:14px;height:14px;padding:0;border-radius:4px;background:#ffffff33;border:1.5px solid #ffffff77;cursor:pointer;transition:transform .14s,background .14s,border-color .14s}
+.cs-dot:hover{border-color:var(--gold);transform:scale(1.15)}
+.cs-dot.on,.cs-dots i.on{background:var(--gold);border-color:var(--gold);transform:scale(1.2);box-shadow:0 0 8px #ffd23f99}
 .cs-stamp{transform-origin:center;animation:csStamp .38s cubic-bezier(.15,1.5,.4,1) both}
 @keyframes csStamp{0%{opacity:0;transform:scale(2.1) rotate(-14deg)}75%{opacity:1;transform:scale(.94) rotate(-6deg)}100%{transform:scale(1) rotate(-6deg)}}
 .cs-blink{animation:led .6s steps(2,end) infinite}
